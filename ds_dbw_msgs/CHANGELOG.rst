@@ -2,6 +2,35 @@
 Changelog for package ds_dbw_msgs
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+2.4.4 (2026-12-14)
+------------------
+* Add USB connected status
+* Add SystemSyncMode Dynamic and DynamicWithBtn
+* Contributors: Kevin Hallenbeck
+
+2.4.3 (2026-10-06)
+------------------
+* Add signals for wheel speeds as vehicle speeds
+* Add monitor firmware version and config hash checks
+* Add brake fault_actuator_config
+* Contributors: Gabriel Oetjens, Kevin Hallenbeck, Ryan Kaddis
+
+2.4.2 (2026-09-16)
+------------------
+* Add shift-in-progress status to gear report message
+* Add gear report req_brake_release signal
+* Add Polaris Sportsman platform
+  Add "Calibrate" command type to MsgThrtlCmd
+  Add "ready-to-calibrate" status to throttle report
+  Add throttle actuator config fault
+* Add option for lane-keep steering control (Mach-E only)
+* Contributors: Gabriel Oetjens, Kevin Hallenbeck, Ryan Kaddis
+
+2.4.1 (2026-07-29)
+------------------
+* Add steering_wheel_angle_error and degraded_angle_sensor signals
+* Contributors: Kevin Hallenbeck
+
 2.4.0 (2026-05-28)
 ------------------
 * ROS Lyrical: CMake 3.22 minimum, replace ament_target_dependencies() with target_link_libraries()
