@@ -27,6 +27,16 @@ Launch the drive-by-wire and the demo and specify all throttle options
 ros2 launch ds_dbw_joystick_demo joystick_demo.launch.xml sys:=true thrtl_cmd_type:=percent thrtl_min:=0.0 thrtl_max:=100.0 thrtl_inc:=0.0 thrtl_dec:=0.0
 ```
 
+Launch the drive-by-wire and the demo for steering control via lane-keep without brake/throttle
+```bash
+ros2 launch ds_dbw_joystick_demo joystick_demo.launch.xml sys:=true steer_cmd_type:=angle steer_max:=30.0 brake:=false thrtl:=false shift:=false
+```
+
+Launch the drive-by-wire and the demo for ULC speed control with automatic accel/decel limits
+```bash
+ros2 launch ds_dbw_joystick_demo joystick_demo.launch.xml sys:=true ulc:=true ulc_cmd_type:=velocity ulc_speed:=10.0 ulc_accel:=0.0 ulc_decel:=0.0
+```
+
 # Parameters
 
 See [joystick_demo.launch.xml](launch/joystick_demo.launch.xml) for a complete list of args
@@ -37,6 +47,7 @@ See [joystick_demo.launch.xml](launch/joystick_demo.launch.xml) for a complete l
 * `steer_rate` Steer command rate limit in deg/s. Negative for unlimited. Default `0.0` (firmware selects default value)
 * `steer_accel` Steer command acceleration limit in deg/s^2. Negative for unlimited. Default `0.0` (firmware selects default value)
 * `steer_passthrough` Steer torque passthrough of human input in percent. Default `0.0%`
+* `steer_control_mode` Steer command type. Default ``. Options: `unspecified` `park_assist` `lane_keep`
 * `brake` Send brake commands. Default `true`
 * `brake_cmd_type` Brake command type. Default `percent`. Options: `pressure` `torque` `accel` `accel_acc` `accel_aeb` `pedal_raw` `percent`
 * `brake_max` Brake command scale factor applied to joystick axis (with `brake_min`). Default `80.0`% (changes with the value of `brake_cmd_type`)
@@ -50,6 +61,10 @@ See [joystick_demo.launch.xml](launch/joystick_demo.launch.xml) for a complete l
 * `thrtl_min` Throttle command scale factor applied to joystick axis (with `thrtl_max`). Default `0.0`% (changes with the value of `thrtl_cmd_type`)
 * `thrtl_inc` Throttle command rate limit for increase in %/s. Negative for unlimited. Default `0.0` (firmware selects default value)
 * `thrtl_dec` Throttle command rate limit for decrease in %/s. Negative for unlimited. Default `0.0` (firmware selects default value)
+* `ulc` Send ULC commands instead of throttle. Default `false`
+* `ulc_cmd_type` ULC command type. Default `velocity`. Options: `velocity` `accel`
+* `ulc_accel` Positive acceleration limit (`ulc_cmd_type`=`velocity`) or scale factor for throttle joystick axis (`ulc_cmd_type`=`accel`). Default `0`m/s^2 (auto) (changes with the value of `ulc_cmd_type`)
+* `ulc_decel` Negative acceleration limit (`ulc_cmd_type`=`velocity`) or scale factor for brake joystick axis (`ulc_cmd_type`=`accel`). Default `0`m/s^2 (auto) (changes with the value of `ulc_cmd_type`)
 * `shift` Send gear shift commands. Default `true`
 * `misc` Send misc commands (turn-signal and others). Default `true`
 * `parking_brake` Populate parking brake in misc command. Default `false` (overlaps with headlight and brake AEB precharge buttons)
@@ -57,6 +72,9 @@ See [joystick_demo.launch.xml](launch/joystick_demo.launch.xml) for a complete l
 * `ignore` Set ignore flag in steer/brake/thrtl command messages. Default `false`
 * `enable` Enable/disable DBW with game controller left/right bumper buttons. Default `true`
 * `buttons` Enable/disable DBW with system enable/disable buttons. Default `true`
+* `system_dynamic` Send system dynamic mode change commands when system mode is Dynamic or DynamicWithBtn. Default `false`
+* `system_faults` Individual faults contribute to system enable/disable (when ROS is responsible for system sync and not DBW). Default `true`
+* `system_overrides` Individual overrides contribute to system enable/disable (when ROS is responsible for system sync and not DBW). Default `true`
 
 # Controls
 
@@ -83,3 +101,5 @@ Logitech F310 Gamepad controls:
     * D-Pad down (on), up (off)
 * AEB precharge (disabled by default)
     * D-Pad down
+* System dynamic mode changes (disabled by default)
+    * D-Pad down (Partial), up (AllOrNone)
