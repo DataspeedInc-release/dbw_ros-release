@@ -1,9 +1,9 @@
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.22)
 project(dataspeed_ulc_can)
 
-# Default to C++17
+# Default to C++20
 if(NOT CMAKE_CXX_STANDARD)
-  set(CMAKE_CXX_STANDARD 17)
+  set(CMAKE_CXX_STANDARD 20)
 endif()
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
@@ -28,20 +28,21 @@ add_library(${PROJECT_NAME} SHARED
   "src/UlcNode.cpp"
 )
 
-ament_target_dependencies(${PROJECT_NAME}
-  "rclcpp_components"
-  "rclcpp"
-  "dataspeed_dbw_common"
-  "std_msgs"
-  "can_msgs"
-  "geometry_msgs"
-  "dataspeed_ulc_msgs"
+target_link_libraries(${PROJECT_NAME}
+  ${std_msgs_TARGETS}
+  ${geometry_msgs_TARGETS}
+  ${can_msgs_TARGETS}
+  ${dataspeed_ulc_msgs_TARGETS}
+  rclcpp::rclcpp
+  rclcpp_components::component
+  rclcpp_components::component_manager
 )
 
 target_include_directories(
   ${PROJECT_NAME} PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
+  ${dataspeed_dbw_common_INCLUDE_DIRS}
 )
 
 install(TARGETS ${PROJECT_NAME}
@@ -77,7 +78,7 @@ if(BUILD_TESTING)
   ament_add_gtest_executable(ulc_test_node
     tests/test_ulc.cpp
   )
-  ament_target_dependencies(ulc_test_node
+  ament_export_dependencies(ulc_test_node
     "rclcpp"
     "std_msgs"
     "can_msgs"
