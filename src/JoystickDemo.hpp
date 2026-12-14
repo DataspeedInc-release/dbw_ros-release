@@ -35,14 +35,15 @@
 
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/joy.hpp>
-#include <std_msgs/msg/empty.hpp>
 
+#include <ds_dbw_msgs/msg/system_cmd.hpp>
 #include <ds_dbw_msgs/msg/steering_cmd.hpp>
 #include <ds_dbw_msgs/msg/brake_cmd.hpp>
 #include <ds_dbw_msgs/msg/throttle_cmd.hpp>
 #include <ds_dbw_msgs/msg/gear_cmd.hpp>
 #include <ds_dbw_msgs/msg/turn_signal_cmd.hpp>
 #include <ds_dbw_msgs/msg/misc_cmd.hpp>
+#include <ds_dbw_msgs/msg/ulc_cmd.hpp>
 #include <ds_dbw_msgs/msg/gear_report.hpp>
 #include <ds_dbw_msgs/msg/vehicle_velocity.hpp>
 
@@ -62,14 +63,14 @@ private:
   rclcpp::Subscription<sensor_msgs::msg::Joy>::SharedPtr sub_joy_;
   rclcpp::Subscription<ds_dbw_msgs::msg::GearReport>::SharedPtr sub_gear_;
   rclcpp::Subscription<ds_dbw_msgs::msg::VehicleVelocity>::SharedPtr sub_veh_vel_;
+  rclcpp::Publisher<ds_dbw_msgs::msg::SystemCmd>::SharedPtr pub_system_;
   rclcpp::Publisher<ds_dbw_msgs::msg::SteeringCmd>::SharedPtr pub_steer_;
   rclcpp::Publisher<ds_dbw_msgs::msg::BrakeCmd>::SharedPtr pub_brake_;
   rclcpp::Publisher<ds_dbw_msgs::msg::ThrottleCmd>::SharedPtr pub_thrtl_;
   rclcpp::Publisher<ds_dbw_msgs::msg::GearCmd>::SharedPtr pub_gear_;
   rclcpp::Publisher<ds_dbw_msgs::msg::TurnSignalCmd>::SharedPtr pub_turn_signal_;
   rclcpp::Publisher<ds_dbw_msgs::msg::MiscCmd>::SharedPtr pub_misc_;
-  rclcpp::Publisher<std_msgs::msg::Empty>::SharedPtr pub_enable_;
-  rclcpp::Publisher<std_msgs::msg::Empty>::SharedPtr pub_disable_;
+  rclcpp::Publisher<ds_dbw_msgs::msg::UlcCmd>::SharedPtr pub_ulc_;
 
   // Parameters
   bool enable_ = true;  // Use enable and disable buttons
@@ -81,11 +82,16 @@ private:
   bool thrtl_ = true; // Send throttle commands
   bool shift_ = true; // Send shift commands
   bool misc_ = true;  // Send misc commands
+  bool ulc_ = false;  // Send ULC velocity commands instead of throttle
 
   // Parameters
   uint8_t steer_cmd_type_ = ds_dbw_msgs::msg::SteeringCmd::CMD_NONE;
   uint8_t brake_cmd_type_ = ds_dbw_msgs::msg::BrakeCmd::CMD_NONE;
   uint8_t thrtl_cmd_type_ = ds_dbw_msgs::msg::ThrottleCmd::CMD_NONE;
+  uint8_t ulc_cmd_type_   = ds_dbw_msgs::msg::UlcCmd::CMD_NONE;
+
+  // Parameters
+  uint8_t steer_control_mode_ = ds_dbw_msgs::msg::SteeringCmd::CONTROL_UNSPECIFIED;
 
   // Parameters
   float steer_max_ = 0; // Maximum steer command (changes with cmd_type)
@@ -107,6 +113,12 @@ private:
   bool brake_precharge_ = false; // Send brake AEB precharge commands
   bool parking_brake_ = false; // Send parking brake commands
   bool headlights_ = true; // Send headlight commands
+  bool system_dynamic_ = false; // Send system commands with dynamic partial/allornone
+
+  // Parameters
+  float ulc_speed_ = 0; // m/s
+  float ulc_accel_ = 0; // m/s^2
+  float ulc_decel_ = 0; // m/s^2
 
   // Command type to string
   uint8_t steerCmdType(const std::string &str) {
@@ -146,6 +158,28 @@ private:
       return ds_dbw_msgs::msg::ThrottleCmd::CMD_NONE;
     }
     return ds_dbw_msgs::msg::ThrottleCmd::CMD_PERCENT;
+  }
+  uint8_t ulcCmdType(const std::string &str) {
+    if (!str.empty()) {
+      if (str == "none")                       return ds_dbw_msgs::msg::UlcCmd::CMD_NONE;
+      if (str == "velocity" || str == "speed") return ds_dbw_msgs::msg::UlcCmd::CMD_VELOCITY;
+      if (str == "accel")                      return ds_dbw_msgs::msg::UlcCmd::CMD_ACCEL;
+      RCLCPP_ERROR(get_logger(), "Unknown ulc_cmd_type: %s", str.c_str());
+      return ds_dbw_msgs::msg::UlcCmd::CMD_NONE;
+    }
+    return ds_dbw_msgs::msg::UlcCmd::CMD_VELOCITY;
+  }
+
+  // Control mode to string
+  uint8_t steerControlMode(const std::string &str) {
+    if (!str.empty()) {
+      if (str == "none")        return ds_dbw_msgs::msg::SteeringCmd::CONTROL_UNSPECIFIED;
+      if (str == "unspecified") return ds_dbw_msgs::msg::SteeringCmd::CONTROL_UNSPECIFIED;
+      if (str == "park_assist") return ds_dbw_msgs::msg::SteeringCmd::CONTROL_PARK_ASSIST;
+      if (str == "lane_keep")   return ds_dbw_msgs::msg::SteeringCmd::CONTROL_LANE_KEEP;
+      RCLCPP_ERROR(get_logger(), "Unknown steer_control_mode: %s", str.c_str());
+    }
+    return ds_dbw_msgs::msg::SteeringCmd::CONTROL_UNSPECIFIED;
   }
 
   // Clock for received message timestamps
@@ -222,6 +256,7 @@ private:
     AXIS_HEADLIGHTS_HIGH = 7,
     AXIS_BRAKE_PRECHARGE = 7,
     AXIS_PARKING_BRAKE = 7,
+    AXIS_SYSTEM_DYNAMIC = 7,
     AXIS_COUNT_D = 6,
     AXIS_COUNT_X = 8,
   };
