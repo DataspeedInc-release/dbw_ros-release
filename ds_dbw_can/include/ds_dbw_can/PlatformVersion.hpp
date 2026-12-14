@@ -64,6 +64,8 @@ enum class Platform : uint8_t {
   POLARIS_RANGERXD  = 0x84, // Polaris Ranger-XD
   POLARIS_MRZRA     = 0x85, // Polaris Polaris MRZR-Alpha
   POLARIS_RANGERXPK = 0x86, // Polaris RANGER-XP Kinetic
+  POLARIS_MRZRD     = 0x87, // Polaris Polaris MRZR-D
+  POLARIS_SPORTSMAN = 0x88, // Polaris Sportsman ATV
   WAEV_GEM          = 0xA0, // Waev GEM
   MAX
 };
@@ -105,6 +107,8 @@ constexpr static const char* platformToString(Platform x) {
     case Platform::POLARIS_RANGERXD:  return "POLARIS_RANGERXD";
     case Platform::POLARIS_MRZRA:     return "POLARIS_MRZRA";
     case Platform::POLARIS_RANGERXPK: return "POLARIS_RANGERXPK";
+    case Platform::POLARIS_MRZRD:     return "POLARIS_MRZRD";
+    case Platform::POLARIS_SPORTSMAN: return "POLARIS_SPORTSMAN";
     case Platform::WAEV_GEM:          return "WAEV_GEM";
     default:                          return "UNKNOWN";
   }

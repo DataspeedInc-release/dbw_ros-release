@@ -2,6 +2,54 @@
 Changelog for package ds_dbw_can
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+2.4.4 (2026-12-14)
+------------------
+* Bump firmware versions to match 2026/12/14 release package
+* Add bootloader CAN IDs for firmware update
+* Add SystemDynamicModeNone disengage reason
+* Add warning for future firmware versions that may not be supported
+* Add USB connected status
+* Print updated disengage reason for specific corner cases
+* Add SystemSyncMode Dynamic and DynamicWithBtn
+* Contributors: Kevin Hallenbeck
+
+2.4.3 (2026-10-06)
+------------------
+* Bump firmware versions to match 2026/10/07 release package
+* Add signals for wheel speeds as vehicle speeds
+* Add monitor firmware version and config hash checks
+* Add brake fault_actuator_config
+* Contributors: Gabriel Oetjens, Kevin Hallenbeck, Ryan Kaddis
+
+2.4.2 (2026-09-16)
+------------------
+* Support internal socketcan hotplugging (live disconnects and reconnects)
+* Add options to not disable system due to faults and overrides
+* Bump firmware versions to match 2026/09/15 release package
+* Add shift-in-progress status to gear report message
+* Add gear report req_brake_release signal
+* Simpler initializers
+* Warnings for all command messages
+* Add diagnostic CAN IDs
+* Add Polaris Sportsman platform
+  Add "Calibrate" command type to MsgThrtlCmd
+  Add "ready-to-calibrate" status to throttle report
+  Add throttle actuator config fault
+* Add option for lane-keep steering control (Mach-E only)
+* Revert GE1 monitor firmware version
+* Verify that architecture is little endian
+* Contributors: Gabriel Oetjens, Kevin Hallenbeck, Ryan Kaddis
+
+2.4.1 (2026-07-29)
+------------------
+* Bump firmware versions to match 2026/07/29 release package
+* Add EcuInfo startup
+* Add Polaris MRZR-D platform
+* Add steering_wheel_angle_error and degraded_angle_sensor signals
+* Fix "Steering fault cleared" message never triggered
+  Introduced in bdc76a1 with changes to SteerReport1 and addition of SteerReport1Legacy
+* Contributors: Kevin Hallenbeck
+
 2.4.0 (2026-05-28)
 ------------------
 * Bump firmware versions to match 2026/05/29 release package
