@@ -48,11 +48,16 @@ public:
   CanSocket() {}
   ~CanSocket();
 
-  bool init(const std::string &interface);
+  bool init(const std::string &interface, bool quiet = false);
   bool sendFrame(const can_frame &frame);
   void startReceiving();
   void stopReceiving();
   void setReceiveCallback(std::function<void(const struct can_frame &)> callback) { frame_callback_ = callback; }
+
+  bool connected() const { return sockfd_ > 0; }
+
+public:
+  static constexpr uint32_t DEVICE_RECONNECT_MS = 1000;
 
 private:
   void receiveLoop();
