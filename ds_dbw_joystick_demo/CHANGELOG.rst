@@ -2,6 +2,26 @@
 Changelog for package ds_dbw_joystick_demo
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+2.4.4 (2026-12-14)
+------------------
+* Add options for joystick_demo to send ULC commands
+* Add option for ULC speed commands instead of throttle commands
+* Add option for ULC accel/decel commands instead of throttle/brake commands
+* Add SystemSyncMode Dynamic and DynamicWithBtn
+* Contributors: Kevin Hallenbeck, Ryan Kaddis
+
+2.4.3 (2026-10-06)
+------------------
+
+2.4.2 (2026-09-16)
+------------------
+* Add options to not disable system due to faults and overrides
+* Add option for lane-keep steering control (Mach-E only)
+* Contributors: Gabriel Oetjens, Kevin Hallenbeck
+
+2.4.1 (2026-07-29)
+------------------
+
 2.4.0 (2026-05-28)
 ------------------
 * ROS Lyrical: C++20, CMake 3.22 minimum, replace ament_target_dependencies() with target_link_libraries()
