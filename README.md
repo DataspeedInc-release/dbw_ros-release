@@ -23,9 +23,15 @@ sudo ip link set up can0
 
 Use `socketcan_internal:=true` instead of `socketcan:=true` to send/receive CAN messages in the DBW node instead of ROS topics pub/sub. This is useful to reduce CPU usage by removing the ROS middleware overhead between the CAN and DBW nodes on resource constrained systems.
 
+# Disable individual faults and overrides contributing to system enable/disable
+
+Add `system_faults:=false` and `system_overrides:=false` to any of the launch commands.
+This may be wanted for partial operation in the event of a fault when there is no human driver in the vehicle to take over, but only applies when ROS is responsible for the system sync and the the DBW.
+
 # Binaries
 
 * ROS buildfarm with infrequent updates:
+    * http://repo.ros2.org/status_page/ros_lyrical_default.html?q=dbw_ros
     * http://repo.ros2.org/status_page/ros_jazzy_default.html?q=dbw_ros
     * http://repo.ros2.org/status_page/ros_humble_default.html?q=dbw_ros
 * Dataspeed buildfarm with frequent updates:
@@ -40,6 +46,6 @@ Use `socketcan_internal:=true` instead of `socketcan:=true` to send/receive CAN 
 # One Line ROS2 and Packages Install (binary)
 
 * Use this option to install ROS2 and this SDK on a clean Ubuntu install.
-* This should ONLY be run on a fresh install of Ubuntu Desktop [24.04](http://releases.ubuntu.com/24.04/)/[22.04](http://releases.ubuntu.com/22.04/).
-* Paste the following into a terminal to install ROS2 and this SDK. This script will change some operating system parameters, install ROS2 [Jazzy](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debians.html)/[Humble](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debians.html), install the SDK, and configure the joystick demo to run at startup.
+* This should ONLY be run on a fresh install of Ubuntu Desktop [26.04](http://releases.ubuntu.com/26.04/)/[24.04](http://releases.ubuntu.com/24.04/)/[22.04](http://releases.ubuntu.com/22.04/).
+* Paste the following into a terminal to install ROS2 and this SDK. This script will change some operating system parameters, install ROS2 [Lyrical](https://docs.ros.org/en/lyrical/Installation/Ubuntu-Install-Debs.html)/[Jazzy](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html)/[Humble](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html), install the SDK, and configure the joystick demo to run at startup.
 * ```bash <(curl -s https://bitbucket.org/DataspeedInc/dbw_ros/raw/ros2/ds_dbw/scripts/ros_install.bash)```

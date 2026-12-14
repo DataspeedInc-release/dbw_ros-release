@@ -28,8 +28,14 @@ bool bad_rc # Repeated rolling counter on most recent command
 # Degradation of any kind
 bool degraded
 
+# USB connected
+bool usb_connected
+
 # Control disabled in hardware due to external electrical signal
 bool hardware_disable
+
+# Throttle calibration ready/available
+bool ready_to_calibrate
 
 # Calculated limit vs vehicle speed
 float32 limit_value # percent

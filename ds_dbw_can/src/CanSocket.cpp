@@ -44,30 +44,54 @@ CanSocket::~CanSocket() {
   }
 }
 
-bool CanSocket::init(const std::string &interface) {
+bool CanSocket::init(const std::string &interface, bool quiet) {
   // Create socket
   sockfd_ = socket(PF_CAN, SOCK_RAW, CAN_RAW);
   if (sockfd_ < 0) {
-    RCLCPP_ERROR_STREAM(rclcpp::get_logger("can_interface"), "Error creating CAN socket");
+    if (!quiet) {
+      RCLCPP_ERROR_STREAM(rclcpp::get_logger("can_interface"), "Error creating CAN socket");
+    }
     return false;
   }
 
   // Find interface
   struct ifreq ifr;
+  struct sockaddr_can addr;
   std::strcpy(ifr.ifr_name, interface.c_str());
   if (ioctl(sockfd_, SIOCGIFINDEX, &ifr) < 0) {
-    RCLCPP_ERROR_STREAM(rclcpp::get_logger("can_interface"), "Error getting interface index for " << interface);
+    if (!quiet) {
+      RCLCPP_ERROR_STREAM(rclcpp::get_logger("can_interface"), "Error getting interface index for " << interface);
+    }
+    close(sockfd_);
+    sockfd_ = -1;
+    return false;
+  }
+  addr.can_family = AF_CAN;
+  addr.can_ifindex = ifr.ifr_ifindex;
+
+  // Verify CAN interface is up
+  if (ioctl(sockfd_, SIOCGIFFLAGS, &ifr) < 0) {
+    if (!quiet) {
+      RCLCPP_ERROR_STREAM(rclcpp::get_logger("can_interface"), "Error getting flags for interface " << interface);
+    }
+    close(sockfd_);
+    sockfd_ = -1;
+    return false;
+  }
+  if ((ifr.ifr_flags & IFF_UP) == 0) {
+    if (!quiet) {
+      RCLCPP_ERROR_STREAM(rclcpp::get_logger("can_interface"), "Failed to bind socket to " << interface << ", interface is DOWN");
+    }
     close(sockfd_);
     sockfd_ = -1;
     return false;
   }
 
   // Bind socket to CAN interface
-  struct sockaddr_can addr;
-  addr.can_family = AF_CAN;
-  addr.can_ifindex = ifr.ifr_ifindex;
   if (bind(sockfd_, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
-    RCLCPP_ERROR_STREAM(rclcpp::get_logger("can_interface"), "Error binding socket to " << interface);
+    if (!quiet) {
+      RCLCPP_ERROR_STREAM(rclcpp::get_logger("can_interface"), "Error binding socket to " << interface);
+    }
     close(sockfd_);
     sockfd_ = -1;
     return false;
@@ -126,9 +150,10 @@ void CanSocket::receiveLoop() {
       if (errno == EAGAIN || errno == EWOULDBLOCK) {
         // No data available, continue
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
-        continue;
       } else {
         RCLCPP_ERROR_STREAM(rclcpp::get_logger("can_interface"), "Error reading CAN frame: " << strerror(errno));
+        close(sockfd_);
+        sockfd_ = -1;
         break;
       }
     }
