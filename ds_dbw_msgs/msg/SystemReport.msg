@@ -8,6 +8,7 @@ bool validate_cmd_crc_rc        # Parameter ValidateCmdCrcRc value
 SystemSyncMode system_sync_mode # Parameter SystemSyncMode value
 
 # System state
+DynamicMode dynamic_mode
 SystemState state
 
 # Status enumerations

@@ -43,6 +43,7 @@
 #include <cmath> // std::round(), std::abs()
 #include <algorithm> // std::clamp()
 #include <type_traits> // std::is_signed<>()
+#include <bit> // std::endian
 #include <array> // std::array
 #include <ds_dbw_can/SAE_J1850_crc.hpp>
 
@@ -72,6 +73,11 @@ static_assert(std::is_unsigned<uint8_t>());
 static_assert(std::is_unsigned<uint16_t>());
 static_assert(std::is_unsigned<uint32_t>());
 
+// Verify little endian
+#if __cplusplus > 201703L
+static_assert(std::endian::native == std::endian::little);
+#endif
+
 namespace ds_dbw_can {
 
 // CRC
@@ -93,6 +99,8 @@ enum class SystemSyncMode : uint8_t {
     AllOrNoneWithBtn = 3,
     Partial = 4,
     PartialWithBtn = 5,
+    Dynamic = 6,
+    DynamicWithBtn = 7,
 };
 static constexpr const char * systemSyncModeToString(SystemSyncMode x) {
     switch (x) {
@@ -102,6 +110,8 @@ static constexpr const char * systemSyncModeToString(SystemSyncMode x) {
         case SystemSyncMode::AllOrNoneWithBtn: return "AllOrNoneWithBtn";
         case SystemSyncMode::Partial:          return "Partial";
         case SystemSyncMode::PartialWithBtn:   return "PartialWithBtn";
+        case SystemSyncMode::Dynamic:          return "Dynamic";
+        case SystemSyncMode::DynamicWithBtn:   return "DynamicWithBtn";
     }
     return "Unknown";
 }
@@ -126,6 +136,20 @@ enum class Gear : uint8_t {
     Sport = 7,
     Calibrate = 15,
 };
+static constexpr char gearToChar(Gear x) {
+    switch (x) {
+        case Gear::None:      return '-';
+        case Gear::Park:      return 'P';
+        case Gear::Reverse:   return 'R';
+        case Gear::Neutral:   return 'N';
+        case Gear::Drive:     return 'D';
+        case Gear::Low:       return 'L';
+        case Gear::Manual:    return 'M';
+        case Gear::Sport:     return 'S';
+        case Gear::Calibrate: return 'C';
+    }
+    return '?';
+}
 enum class GearManual : uint8_t {
     None = 0,
     M01 = 1,
@@ -214,6 +238,11 @@ struct MsgSteerCmd {
         ReservedE = 0xE,
         ReservedF = 0xF,
     };
+    enum class Control : uint8_t {
+        Unspecified = 0,
+        ParkAssist = 1,
+        LaneKeep = 2,
+    };
     int16_t cmd; // Interpretation changes with cmd_type
     CmdType cmd_type :4;
     uint8_t enable :1;
@@ -222,7 +251,8 @@ struct MsgSteerCmd {
     uint8_t :1;
     uint8_t rate; // 4 deg/s, 0 for default, 255 for no limit
     uint8_t accel; // 100 deg/s^2, 0 for default, 255 for no limit
-    uint8_t :8;
+    Control control_mode :2;
+    uint8_t :6;
     TrqPass torque_passthrough :4; // 10 %
     uint8_t rc :4;
     uint8_t crc;
@@ -715,7 +745,7 @@ struct MsgSteerReport2 {
     uint8_t fault_vehicle :1;
     uint8_t fault_actuator :1;
     uint8_t :1;
-    uint8_t :1;
+    uint8_t usb_connected :1;
     uint8_t hardware_disable :1;
     uint8_t actuator_temp; // 1 degC, -40 to 214 degC
     uint8_t :8;
@@ -806,7 +836,9 @@ struct MsgSteerReport3 {
     uint8_t degraded_comms_actuator :1;
     uint8_t :3;
     uint8_t degraded_vehicle_speed :1;
-    uint8_t :4;
+    uint8_t degraded_angle_sensor :1;
+    uint8_t degraded_actuator_lane_keep_deny :1;
+    uint8_t :2;
     uint8_t degraded_stall :1;
     uint8_t degraded_actuator_warm :1;
     uint8_t degraded_calibration :1;
@@ -821,7 +853,8 @@ struct MsgSteerReport3 {
     uint8_t fault_comms_actuator :1;
     uint8_t :3;
     uint8_t fault_vehicle_speed :1;
-    uint8_t :3;
+    uint8_t :2;
+    uint8_t fault_actuator_lane_keep_deny :1;
     uint8_t fault_angle_sensor :1;
     uint8_t fault_torque_sensor_1 :1;
     uint8_t fault_torque_sensor_2 :1;
@@ -1477,7 +1510,7 @@ struct MsgBrakeReport2 {
     uint8_t fault_vehicle :1;
     uint8_t fault_actuator :1;
     uint8_t :1;
-    uint8_t :1;
+    uint8_t usb_connected :1;
     uint8_t hardware_disable :1;
     uint8_t actuator_temp; // 1 degC, -40 to 214 degC
     uint16_t limit_value :10; // 0.1 %, 0.2 bar, 0.02 m/s^2, 1023=unlimited
@@ -1668,7 +1701,8 @@ struct MsgBrakeReport3 {
     uint8_t fault_bped_sensor_mismatch :1;
     uint8_t fault_actuator_1 :1;
     uint8_t fault_actuator_2 :1;
-    uint8_t :2;
+    uint8_t :1;
+    uint8_t fault_actuator_config :1;
     uint8_t fault_actuator_hold_duration :1;
     uint8_t fault_actuator_hot :1;
     uint8_t fault_control_performance :1;
@@ -1703,6 +1737,7 @@ struct MsgThrtlCmd {
         None = 0,
         PedalRaw = 13,
         Percent = 14,
+        Calibrate = 15,
     };
     uint16_t cmd; // 0.025 %
     CmdType cmd_type :4;
@@ -1990,13 +2025,13 @@ struct MsgThrtlReport2 {
     uint8_t fault_vehicle :1;
     uint8_t fault_sensor :1;
     uint8_t :1;
-    uint8_t :1;
+    uint8_t usb_connected :1;
     uint8_t hardware_disable :1;
     uint8_t :8;
     uint8_t :8;
     uint8_t :8;
     uint16_t limit_value :10; // 0.1 %, 1023=unlimited
-    uint8_t :1;
+    uint8_t ready_to_calibrate :1;
     CmdSrc cmd_src :3;
     uint8_t rc :2;
     uint8_t crc;
@@ -2064,7 +2099,9 @@ struct MsgThrtlReport3 {
     uint8_t fault_actuator_pedal_sensor :1;
     uint8_t :3;
     uint8_t :8;
-    uint8_t :4;
+    uint8_t :1;
+    uint8_t fault_actuator_config :1;
+    uint8_t :2;
     uint8_t fault_control_performance :1;
     uint8_t fault_param_mismatch :1;
     uint8_t fault_param_limits :1;
@@ -2169,7 +2206,8 @@ struct MsgGearReport1 {
     uint8_t :8;
     uint8_t power_latched :1;
     uint8_t reject_new :1;
-    uint8_t :2;
+    uint8_t shift_in_progress :1;
+    uint8_t :1;
     uint8_t external_control :1;
     uint8_t override_active :1;
     uint8_t override_other :1;
@@ -2218,12 +2256,13 @@ struct MsgGearReport2 {
     uint8_t fault_vehicle :1;
     uint8_t fault_actuator :1;
     uint8_t :1;
-    uint8_t :1;
+    uint8_t usb_connected :1;
     uint8_t :1;
     uint8_t actuator_temp; // 1 degC, -40 to 214 degC
     uint8_t :8;
     uint8_t :8;
-    uint8_t :8;
+    uint8_t :7;
+    uint8_t req_brake_release :1;
     uint8_t support_cmd_manual :1;
     uint8_t ready_to_calibrate :1;
     uint8_t req_brake_cal :1;
@@ -2389,7 +2428,8 @@ struct MsgMonitorReport1 {
     bool shutoff :1;
     bool shutoff_on_motion :1;
     bool stationary :1;
-    uint8_t :2;
+    uint8_t :1;
+    uint8_t usb_connected :1;
     Fault fault_test :2;   // Test fault to verify shutoff action
     Fault fault_system :2; // Any fault related to system enable/disable
     Fault fault_steer :2;  // Any fault related to steer control
@@ -2481,27 +2521,30 @@ struct MsgMonitorReport3 {
     static constexpr size_t PERIOD_MS = 1000;
     static constexpr size_t TIMEOUT_MS = 3500;
     using Fault = MsgMonitorReport1::Fault;
-    Fault fault_thrtl_feedback :2; // Accelerator pedal output measurement mismatch with OEM
-    Fault fault_thrtl_input :2;    // Accelerator pedal input measurement mismatch with OEM
-    Fault fault_thrtl_param :2;    // Throttle parameter mismatch with DBW
-    Fault fault_thrtl_limit :2;    // Throttle limit calculation mismatch with DBW
-    Fault fault_thrtl_override :2; // Throttle override calculation mismatch with DBW
-    Fault fault_thrtl_cmd :2;      // Throttle actuator command mismatch with OEM and DBW
-    Fault fault_thrtl_cmd_ulc :2;  // Throttle command generated by ULC without matching ULC command
-    Fault fault_thrtl_cmd_en :2;   // Throttle actuator command without matching DBW command enable
-    Fault fault_thrtl_cmd_sys :2;  // Throttle actuator command with DBW system disabled
-    Fault fault_thrtl_cmd_ovr :2;  // Throttle actuator command with override
+    Fault fault_thrtl_feedback :2;  // Accelerator pedal output measurement mismatch with OEM
+    Fault fault_thrtl_input :2;     // Accelerator pedal input measurement mismatch with OEM
+    Fault fault_thrtl_param :2;     // Throttle parameter mismatch with DBW
+    Fault fault_thrtl_limit :2;     // Throttle limit calculation mismatch with DBW
+    Fault fault_thrtl_override :2;  // Throttle override calculation mismatch with DBW
+    Fault fault_thrtl_cmd :2;       // Throttle actuator command mismatch with OEM and DBW
+    Fault fault_thrtl_cmd_ulc :2;   // Throttle command generated by ULC without matching ULC command
+    Fault fault_thrtl_cmd_en :2;    // Throttle actuator command without matching DBW command enable
+    Fault fault_thrtl_cmd_sys :2;   // Throttle actuator command with DBW system disabled
+    Fault fault_thrtl_cmd_ovr :2;   // Throttle actuator command with override
     uint8_t :4;
-    Fault fault_gear_feedback :2;  // Transmission gear measurement mismatch with OEM
-    Fault fault_gear_input :2;     // Gear input selection measurement mismatch with OEM
-    Fault fault_gear_param :2;     // Gear parameter mismatch with DBW
-    Fault fault_gear_override :2;  // Gear override calculation mismatch with DBW
-    Fault fault_gear_cmd :2;       // Gear actuator command mismatch with OEM and DBW
-    Fault fault_gear_cmd_ulc :2;   // Gear command generated by ULC without matching ULC command
+    Fault fault_gear_feedback :2;   // Transmission gear measurement mismatch with OEM
+    Fault fault_gear_input :2;      // Gear input selection measurement mismatch with OEM
+    Fault fault_gear_param :2;      // Gear parameter mismatch with DBW
+    Fault fault_gear_override :2;   // Gear override calculation mismatch with DBW
+    Fault fault_gear_cmd :2;        // Gear actuator command mismatch with OEM and DBW
+    Fault fault_gear_cmd_ulc :2;    // Gear command generated by ULC without matching ULC command
     uint8_t :4;
-    uint8_t :8;
     uint8_t :2;
-    Fault fault_system_param :2;   // System parameter mismatch with DBW
+    Fault fault_system_usb :2;      // Steer, brake, or throttle actuator command with USB connected
+    Fault fault_system_mode :2;     // System dynamic mode mismatch with DBW
+    Fault fault_system_config :2;   // Module config crosscheck failure
+    Fault fault_system_firmware :2; // Module firmware mismatch with DBW
+    Fault fault_system_param :2;    // System parameter mismatch with DBW
     uint8_t rc :4;
     uint8_t crc;
     void reset() {
@@ -2657,9 +2700,11 @@ struct MsgSystemCmd {
         None = 0,
         Enable = 1,
         Disable = 2,
+        DynamicPartial = 3,
+        DynamicAllOrNone = 4,
     };
-    Cmd cmd :2;
-    uint8_t :2;
+    Cmd cmd :3;
+    uint8_t :1;
     uint8_t rc :4;
     uint8_t crc;
     void reset() {
@@ -2691,6 +2736,11 @@ struct MsgSystemReport {
         Ready  = 1,
         Active = 2,
         Fault  = 7,
+    };
+    enum class DynamicMode : uint8_t {
+        None = 0,
+        Partial = 1,
+        AllOrNone = 2,
     };
     enum class ReasonNotReady : uint8_t {
         None                   = 0x00,
@@ -2727,6 +2777,16 @@ struct MsgSystemReport {
         MissingCmdSteer        = 0x38,
         MissingCmdBrake        = 0x39,
         MissingCmdThrtl        = 0x3A,
+        MonFwMismatchGateway   = 0x90,
+        MonFwMismatchSteer     = 0x91,
+        MonFwMismatchBrake     = 0x92,
+        MonFwMismatchThrtl     = 0x93,
+        MonFwMismatchShift     = 0x94,
+        MonCfgMismatchGateway  = 0x98,
+        MonCfgMismatchSteer    = 0x99,
+        MonCfgMismatchBrake    = 0x9A,
+        MonCfgMismatchThrtl    = 0x9B,
+        MonCfgMismatchShift    = 0x9C,
         LockoutVehicleVelocity = 0xA0,
         LockoutVehicleAccel    = 0xA1,
         LockoutGearReverse     = 0xA2,
@@ -2735,7 +2795,12 @@ struct MsgSystemReport {
         NotEnableCmdThrtl      = 0xC2,
         DriverSeatBelt         = 0xE0,
         DriverDoor             = 0xE1,
+        UsbDenySteer           = 0xE8,
+        UsbDenyBrake           = 0xE9,
+        UsbDenyThrtl           = 0xEA,
+        UsbDenyGear            = 0xEB,
         SystemReengageDelay    = 0xF8,
+        SystemDynamicModeNone  = 0xF9,
         SystemLockout          = 0xFA,
         SystemDisabled         = 0xFE,
         Unknown                = 0xFF,
@@ -2755,6 +2820,7 @@ struct MsgSystemReport {
         SteerRptDisengage      = 0x27,
         SteerRptHwDisable      = 0x28,
         SteerRptTimeout        = 0x29,
+        SteerRptUsbConnected   = 0x2A,
         BrakeCmdDisengage      = 0x41,
         BrakeCmdInvalidCrc     = 0x42,
         BrakeCmdInvalidRc      = 0x43,
@@ -2764,6 +2830,7 @@ struct MsgSystemReport {
         BrakeRptDisengage      = 0x47,
         BrakeRptHwDisable      = 0x48,
         BrakeRptTimeout        = 0x49,
+        BrakeRptUsbConnected   = 0x4A,
         ThrtlCmdDisengage      = 0x61,
         ThrtlCmdInvalidCrc     = 0x62,
         ThrtlCmdInvalidRc      = 0x63,
@@ -2773,9 +2840,11 @@ struct MsgSystemReport {
         ThrtlRptDisengage      = 0x67,
         ThrtlRptHwDisable      = 0x68,
         ThrtlRptTimeout        = 0x69,
+        ThrtlRptUsbConnected   = 0x6A,
         GearRptFault           = 0x85,
         GearRptOverride        = 0x86,
         GearRptTimeout         = 0x89,
+        GearRptUsbConnected    = 0x8A,
         ExternalBrake          = 0xA0,
         DriverSeatBelt         = 0xB0,
         DriverDoor             = 0xB1,
@@ -2783,8 +2852,43 @@ struct MsgSystemReport {
         SystemDisableCmd       = 0xC0,
         SystemDisableBtn       = 0xC1,
         SystemEngageTimeout    = 0xC4,
+        MonFwMismatchGateway   = 0xD0,
+        MonFwMismatchSteer     = 0xD1,
+        MonFwMismatchBrake     = 0xD2,
+        MonFwMismatchThrtl     = 0xD3,
+        MonFwMismatchShift     = 0xD4,
+        MonCfgMismatchGateway  = 0xD8,
+        MonCfgMismatchSteer    = 0xD9,
+        MonCfgMismatchBrake    = 0xDA,
+        MonCfgMismatchThrtl    = 0xDB,
+        MonCfgMismatchShift    = 0xDC,
         Unknown                = 0xFF,
     };
+    static constexpr const char * systemSyncModeToString(SystemSyncMode x, DynamicMode y) {
+        switch (x) {
+            case SystemSyncMode::None:             return "None";
+            case SystemSyncMode::Disengages:       return "Disengages";
+            case SystemSyncMode::AllOrNone:        return "AllOrNone";
+            case SystemSyncMode::AllOrNoneWithBtn: return "AllOrNoneWithBtn";
+            case SystemSyncMode::Partial:          return "Partial";
+            case SystemSyncMode::PartialWithBtn:   return "PartialWithBtn";
+            case SystemSyncMode::Dynamic:
+                switch (y) {
+                    case DynamicMode::None:      return "Dynamic: None";
+                    case DynamicMode::Partial:   return "Dynamic: Partial";
+                    case DynamicMode::AllOrNone: return "Dynamic: AllOrNone";
+                }
+                return "Dynamic: Unknown";
+            case SystemSyncMode::DynamicWithBtn:
+                switch (y) {
+                    case DynamicMode::None:      return "DynamicWithBtn: None";
+                    case DynamicMode::Partial:   return "DynamicWithBtn: Partial";
+                    case DynamicMode::AllOrNone: return "DynamicWithBtn: AllOrNone";
+                }
+                return "DynamicWithBtn: Unknown";
+        }
+        return "Unknown";
+    }
     static constexpr const char * reasonToString(ReasonNotReady x) {
         switch (x) {
             case ReasonNotReady::None:                   return "";
@@ -2829,9 +2933,24 @@ struct MsgSystemReport {
             case ReasonNotReady::NotEnableCmdThrtl:      return "NotEnableCmdThrtl";
             case ReasonNotReady::DriverSeatBelt:         return "DriverSeatBelt";
             case ReasonNotReady::DriverDoor:             return "DriverDoor";
+            case ReasonNotReady::UsbDenySteer:           return "UsbDenySteer";
+            case ReasonNotReady::UsbDenyBrake:           return "UsbDenyBrake";
+            case ReasonNotReady::UsbDenyThrtl:           return "UsbDenyThrtl";
+            case ReasonNotReady::UsbDenyGear:            return "UsbDenyGear";
             case ReasonNotReady::SystemReengageDelay:    return "SystemReengageDelay";
+            case ReasonNotReady::SystemDynamicModeNone:  return "SystemDynamicModeNone";
             case ReasonNotReady::SystemLockout:          return "SystemLockout";
             case ReasonNotReady::SystemDisabled:         return "SystemDisabled";
+            case ReasonNotReady::MonFwMismatchGateway:   return "MonFwMismatchGateway";
+            case ReasonNotReady::MonFwMismatchSteer:     return "MonFwMismatchSteer";
+            case ReasonNotReady::MonFwMismatchBrake:     return "MonFwMismatchBrake";
+            case ReasonNotReady::MonFwMismatchThrtl:     return "MonFwMismatchThrtl";
+            case ReasonNotReady::MonFwMismatchShift:     return "MonFwMismatchShift";
+            case ReasonNotReady::MonCfgMismatchGateway:  return "MonCfgMismatchGateway";
+            case ReasonNotReady::MonCfgMismatchSteer:    return "MonCfgMismatchSteer";
+            case ReasonNotReady::MonCfgMismatchBrake:    return "MonCfgMismatchBrake";
+            case ReasonNotReady::MonCfgMismatchThrtl:    return "MonCfgMismatchThrtl";
+            case ReasonNotReady::MonCfgMismatchShift:    return "MonCfgMismatchShift";
             case ReasonNotReady::Unknown:                return "Unknown";
         }
         return "Unknown";
@@ -2852,6 +2971,7 @@ struct MsgSystemReport {
             case ReasonDisengage::SteerRptDisengage:      return "SteerRptDisengage";
             case ReasonDisengage::SteerRptHwDisable:      return "SteerRptHwDisable";
             case ReasonDisengage::SteerRptTimeout:        return "SteerRptTimeout";
+            case ReasonDisengage::SteerRptUsbConnected:   return "SteerRptUsbConnected";
             case ReasonDisengage::BrakeCmdDisengage:      return "BrakeCmdDisengage";
             case ReasonDisengage::BrakeCmdInvalidCrc:     return "BrakeCmdInvalidCrc";
             case ReasonDisengage::BrakeCmdInvalidRc:      return "BrakeCmdInvalidRc";
@@ -2861,6 +2981,7 @@ struct MsgSystemReport {
             case ReasonDisengage::BrakeRptDisengage:      return "BrakeRptDisengage";
             case ReasonDisengage::BrakeRptHwDisable:      return "BrakeRptHwDisable";
             case ReasonDisengage::BrakeRptTimeout:        return "BrakeRptTimeout";
+            case ReasonDisengage::BrakeRptUsbConnected:   return "BrakeRptUsbConnected";
             case ReasonDisengage::ThrtlCmdDisengage:      return "ThrtlCmdDisengage";
             case ReasonDisengage::ThrtlCmdInvalidCrc:     return "ThrtlCmdInvalidCrc";
             case ReasonDisengage::ThrtlCmdInvalidRc:      return "ThrtlCmdInvalidRc";
@@ -2870,9 +2991,11 @@ struct MsgSystemReport {
             case ReasonDisengage::ThrtlRptDisengage:      return "ThrtlRptDisengage";
             case ReasonDisengage::ThrtlRptHwDisable:      return "ThrtlRptHwDisable";
             case ReasonDisengage::ThrtlRptTimeout:        return "ThrtlRptTimeout";
+            case ReasonDisengage::ThrtlRptUsbConnected:   return "ThrtlRptUsbConnected";
             case ReasonDisengage::GearRptFault:           return "GearRptFault";
             case ReasonDisengage::GearRptOverride:        return "GearRptOverride";
             case ReasonDisengage::GearRptTimeout:         return "GearRptTimeout";
+            case ReasonDisengage::GearRptUsbConnected:    return "GearRptUsbConnected";
             case ReasonDisengage::ExternalBrake:          return "ExternalBrake";
             case ReasonDisengage::DriverSeatBelt:         return "DriverSeatBelt";
             case ReasonDisengage::DriverDoor:             return "DriverDoor";
@@ -2880,6 +3003,16 @@ struct MsgSystemReport {
             case ReasonDisengage::SystemDisableCmd:       return "SystemDisableCmd";
             case ReasonDisengage::SystemDisableBtn:       return "SystemDisableBtn";
             case ReasonDisengage::SystemEngageTimeout:    return "SystemEngageTimeout";
+            case ReasonDisengage::MonFwMismatchGateway:   return "MonFwMismatchGateway";
+            case ReasonDisengage::MonFwMismatchSteer:     return "MonFwMismatchSteer";
+            case ReasonDisengage::MonFwMismatchBrake:     return "MonFwMismatchBrake";
+            case ReasonDisengage::MonFwMismatchThrtl:     return "MonFwMismatchThrtl";
+            case ReasonDisengage::MonFwMismatchShift:     return "MonFwMismatchShift";
+            case ReasonDisengage::MonCfgMismatchGateway:  return "MonCfgMismatchGateway";
+            case ReasonDisengage::MonCfgMismatchSteer:    return "MonCfgMismatchSteer";
+            case ReasonDisengage::MonCfgMismatchBrake:    return "MonCfgMismatchBrake";
+            case ReasonDisengage::MonCfgMismatchThrtl:    return "MonCfgMismatchThrtl";
+            case ReasonDisengage::MonCfgMismatchShift:    return "MonCfgMismatchShift";
             case ReasonDisengage::Unknown:                return "Unknown";
         }
         return "Unknown";
@@ -2894,7 +3027,8 @@ struct MsgSystemReport {
     ReasonNotReady reason_not_ready;
     uint16_t time_phase :10; // Milliseconds 0-999, 0x3FF for unknown
     State state :3;
-    uint8_t :3;
+    DynamicMode dynamic_mode :2;
+    uint8_t :1;
     uint8_t :6;
     uint8_t lockout :1;
     uint8_t override :1; // Any steer/brake/throttle/gear override
@@ -4207,6 +4341,59 @@ struct MsgSteerTorqueOut {
 };
 static_assert(8 == sizeof(MsgSteerTorqueOut));
 
+struct MsgSteerAngleSensor {
+    static constexpr uint32_t ID = 0x2B1;
+    static constexpr size_t PERIOD_MS = 500;
+    static constexpr size_t TIMEOUT_MS = 1750;
+    int16_t angle_error; // 0.1 deg
+    uint8_t :6;
+    uint8_t rc :2;
+    uint8_t crc;
+
+    void reset() {
+        uint8_t save = rc;
+        memset(this, 0x00, sizeof(*this));
+        angle_error = INT16_MIN;
+        rc = save;
+    }
+    void setAngleErrorDegX10(int32_t deg) {
+        if (INT16_MAX >= deg && deg >= -INT16_MAX) {
+            angle_error = deg;
+        } else {
+            angle_error = INT16_MIN;
+        }
+    }
+    void setAngleErrorDeg(float deg) {
+        deg = std::round(deg * 10);
+        if (INT16_MAX >= deg && deg >= -INT16_MAX) {
+            angle_error = deg;
+        } else {
+            angle_error = INT16_MIN;
+        }
+    }
+    bool angleErrorValid() const {
+        return angle_error != INT16_MIN;
+    }
+    float angleErrorDeg() const {
+        if (angleErrorValid()) {
+            return angle_error * 0.1f;
+        }
+        return NAN;
+    }
+    void setCrc() {
+        static_assert(crc8(ID, MSG_NULL, offsetof(typeof(*this), crc)) != 0x00);
+        crc = crc8(ID, this, offsetof(typeof(*this), crc));
+    }
+    bool validCrc() const {
+        static_assert(crc8(ID, MSG_NULL, offsetof(typeof(*this), crc)) != 0x00);
+        return crc == crc8(ID, this, offsetof(typeof(*this), crc));
+    }
+    bool validRc(uint8_t rc) const {
+        return rc != this->rc;
+    }
+};
+static_assert(4 == sizeof(MsgSteerAngleSensor));
+
 struct MsgUlcCmd {
     static constexpr uint32_t ID = 0x284;
     static constexpr size_t PERIOD_MS = 20;
@@ -4598,7 +4785,7 @@ private:
 };
 static_assert(8 == sizeof(MsgGyro));
 
-struct MsgWheelSpeed {
+struct MsgWheelSpeedRad {
     static constexpr uint32_t ID = 0x2A4;
     static constexpr size_t PERIOD_MS = 10;
     static constexpr size_t TIMEOUT_MS = 100;
@@ -4651,7 +4838,55 @@ private:
         return speedRadS(x) * (float)(180 / M_PI);
     }
 };
-static_assert(8 == sizeof(MsgWheelSpeed));
+static_assert(8 == sizeof(MsgWheelSpeedRad));
+
+struct MsgWheelSpeedKph {
+    static constexpr uint32_t ID = 0x2A6;
+    static constexpr size_t PERIOD_MS = 10;
+    static constexpr size_t TIMEOUT_MS = 100;
+    static constexpr int16_t UNKNOWN = INT16_MIN;
+    static constexpr int16_t MAX = INT16_MAX;
+    int16_t front_left;  // 0.01 kph
+    int16_t front_right; // 0.01 kph
+    int16_t rear_left;   // 0.01 kph
+    int16_t rear_right;  // 0.01 kph
+    void setFrontLeftKph(float kph) { setSpeedKph(front_left, kph); }
+    void setFrontRightKph(float kph) { setSpeedKph(front_right, kph); }
+    void setRearLeftKph(float kph) { setSpeedKph(rear_left, kph); }
+    void setRearRightKph(float kph) { setSpeedKph(rear_right, kph); }
+    bool frontLeftValid() const { return speedValid(front_left); }
+    bool frontRightValid() const { return speedValid(front_right); }
+    bool rearLeftValid() const { return speedValid(rear_left); }
+    bool rearRightValid() const { return speedValid(rear_right); }
+    float frontLeftKph() const { return speedKph(front_left); }
+    float frontRightKph() const { return speedKph(front_right); }
+    float rearLeftKph() const { return speedKph(rear_left); }
+    float rearRightKph() const { return speedKph(rear_right); }
+    void reset() {
+        front_left = UNKNOWN;
+        front_right = UNKNOWN;
+        rear_left = UNKNOWN;
+        rear_right = UNKNOWN;
+    }
+private:
+    static void setSpeedKph(int16_t &x, float kph) {
+        if (std::isfinite(kph)) {
+            x = std::clamp<float>(kph * 100, -MAX, MAX);
+        } else {
+            x = UNKNOWN;
+        }
+    }
+    static bool speedValid(const int16_t &x) {
+        return x != UNKNOWN;
+    }
+    static float speedKph(const int16_t &x) {
+        if (speedValid(x)) {
+            return x * 0.01f;
+        }
+        return NAN;
+    }
+};
+static_assert(8 == sizeof(MsgWheelSpeedKph));
 
 struct MsgWheelPosition {
     static constexpr uint32_t ID = 0x2A5;
@@ -5819,6 +6054,263 @@ struct MsgEyeTracker {
 };
 static_assert(4 == sizeof(MsgEyeTracker));
 
+struct MsgSteerFordLmc2 {
+    enum class Ramp : uint8_t {
+        Slow = 0,
+        Medium = 1,
+        Fast = 2,
+        Immediate = 3,
+    };
+    enum class Precision : uint8_t {
+        Comfortable = 0,
+        Precise = 1,
+    };
+    enum class Control : uint8_t {
+        None = 0,
+        PathFollowLimited = 1,
+        PathFollowExtended = 2,
+        SafeRampOut = 3,
+    };
+    Ramp ramp_request :2;
+    Precision precision_request :2;
+    Control control_request :3;
+    uint8_t hands_off_cnfm_request :1;
+    uint8_t :8;
+    uint8_t curvature_hi :8;
+    uint8_t path_angle_hi :5;
+    uint8_t curvature_lo :3;
+    uint8_t path_offset_hi :2;
+    uint8_t path_angle_lo :6;
+    uint8_t path_offset_lo :8;
+    uint8_t curve_rate_hi :8;
+    uint8_t :5;
+    uint8_t curve_rate_lo :3;
+    int16_t curvaturex1e5() const {
+        uint16_t raw = (curvature_hi << 3)
+                     + (curvature_lo << 0);
+        return (raw - 1000) * 2;
+    }
+    float curvature() const {
+        uint16_t raw = (curvature_hi << 3)
+                     + (curvature_lo << 0);
+        return (raw * 2e-5f) - 0.02f;
+    }
+    int16_t pathAngleRadx1e4() const {
+        uint16_t raw = (path_angle_hi << 6)
+                     + (path_angle_lo << 0);
+        return (raw - 1000) * 5;
+    }
+    float pathAngleRad() const {
+        uint16_t raw = (path_angle_hi << 6)
+                     + (path_angle_lo << 0);
+        return (raw * 5e-4f) - 0.5f;
+    }
+    int16_t pathOffsetMx100() const {
+        uint16_t raw = (path_offset_hi << 8)
+                     + (path_offset_lo << 0);
+        return raw - 512;
+    }
+    float pathOffsetM() const {
+        uint16_t raw = (path_offset_hi << 8)
+                     + (path_offset_lo << 0);
+        return (raw * 0.01f) - 5.12f;
+    }
+    int16_t curvatureRateM2x1e6() const {
+        uint16_t raw = (curve_rate_hi << 3)
+                     + (curve_rate_lo << 0);
+        return raw - 1024;
+    }
+    float curvatureRateM2() const {
+        uint16_t raw = (curve_rate_hi << 3)
+                     + (curve_rate_lo << 0);
+        return (raw * 1e-6f) - 0.001024f;
+    }
+    void setCurvaturex1e5(int16_t curv) {
+        uint16_t raw = std::clamp<int16_t>((curv / 2) + 1000, 0, 0x7FF);
+        curvature_hi = raw >> 3;
+        curvature_lo = raw >> 0;
+    }
+    void setCurvature(float curv) {
+        uint16_t raw = std::clamp<int16_t>((curv + 0.02f) / 2e-5f, 0, 0x7FF);
+        curvature_hi = raw >> 3;
+        curvature_lo = raw >> 0;
+    }
+    void setPathAngleRadx1e4(int16_t rad) {
+        uint16_t raw = std::clamp<int16_t>((rad / 5) + 1000, 0, 0x7FF);
+        path_angle_hi = raw >> 6;
+        path_angle_lo = raw >> 0;
+    }
+    void setPathAngleRad(float rad) {
+        uint16_t raw = std::clamp<int16_t>((rad + 0.5f) / 5e-4f, 0, 0x7FF);
+        path_angle_hi = raw >> 6;
+        path_angle_lo = raw >> 0;
+    }
+    void setPathOffsetMx100(int16_t m) {
+        uint16_t raw = std::clamp<int16_t>(m + 512, 0, 0x3FF);
+        path_offset_hi = raw >> 8;
+        path_offset_lo = raw >> 0;
+    }
+    void setPathOffsetM(float m) {
+        uint16_t raw = std::clamp<int16_t>((m + 5.12f) / 0.01f, 0, 0x3FF);
+        path_offset_hi = raw >> 8;
+        path_offset_lo = raw >> 0;
+    }
+    void setCurvatureRateM2x1e6(int16_t curv) {
+        uint16_t raw = std::clamp<int16_t>(curv + 1024, 0, 0x7FF);
+        curve_rate_hi = raw >> 3;
+        curve_rate_lo = raw >> 0;
+    }
+    void setCurvatureRateM2(float curv) {
+        uint16_t raw = std::clamp<int16_t>((curv + 0.001024f) / 1e-6f, 0, 0x7FF);
+        curve_rate_hi = raw >> 3;
+        curve_rate_lo = raw >> 0;
+    }
+};
+static_assert(8 == sizeof(MsgSteerFordLmc2));
+struct MsgSteerFordLmc2Cmd : public MsgSteerFordLmc2 {
+    static constexpr uint32_t ID = 0x2F0;
+    static constexpr size_t PERIOD_MS = 50;
+    static constexpr size_t TIMEOUT_MS = 350;
+};
+static_assert(8 == sizeof(MsgSteerFordLmc2Cmd));
+struct MsgSteerFordLmc2Oem : public MsgSteerFordLmc2 {
+    static constexpr uint32_t ID = 0x2F2;
+    static constexpr size_t PERIOD_MS = 50;
+    static constexpr size_t TIMEOUT_MS = 250;
+};
+static_assert(8 == sizeof(MsgSteerFordLmc2Oem));
+
+struct MsgSteerFordLad1 {
+    enum class LdwIntensity : uint8_t {
+        None = 0,
+        Low = 1,
+        Medium = 2,
+        High = 3,
+    };
+    enum class LdwStat : uint8_t {
+        None = 0,
+        Demo = 1,
+        WarnLeft = 2,
+        SuppressLeft = 3,
+        WarnRight = 4,
+        SuppressRight = 5,
+        SuppressBoth = 7,
+    };
+    enum class LkaStat : uint8_t {
+        None = 0,
+        LeftIncremental = 1,
+        LeftStandard = 2,
+        LeftSuppress = 3,
+        RightStandard = 4,
+        RightSuppress = 5,
+        RightIncremental = 6,
+    };
+    enum class Ramp : uint8_t {
+        Smooth = 0,
+        Quick = 1,
+    };
+    LdwIntensity ldw_intensity :2;
+    LdwStat ldw_status :3;
+    LkaStat lka_status :3;
+    uint8_t curvature_hi :8;
+    uint8_t ref_angle_hi :4;
+    uint8_t curvature_lo :4;
+    uint8_t ref_angle_lo :8;
+    uint8_t :7;
+    Ramp lka_ramp :1;
+    uint8_t :8;
+    uint8_t :8;
+    uint8_t :8;
+    void setCurvature(float curv) {
+        uint16_t raw = 0xFFF;
+        if (std::isfinite(curv)) {
+            raw = std::clamp<float>((curv + 0.01024f) / 5e-6f, 0, 0xFFE);
+        }
+        curvature_hi = raw >> 4;
+        curvature_lo = raw >> 0;
+    }
+    float curvature() const {
+        uint16_t raw = (curvature_hi << 4)
+                     + (curvature_lo << 0);
+        return raw < 0xFFFu ? (raw * 5e-6f) - 0.01024f : NAN;
+    }
+    void setRefAngleMRad(float mrad) {
+        uint16_t raw = 0xFFF;
+        if (std::isfinite(mrad)) {
+            raw = std::clamp<float>((mrad + 102.4f) / 0.05f, 0, 0xFFE);
+        }
+        ref_angle_hi = raw >> 8;
+        ref_angle_lo = raw >> 0;
+    }
+    float refAngleMRad() const {
+        uint16_t raw = (ref_angle_hi << 8)
+                     + (ref_angle_lo << 0);
+        return raw < 0xFFFu ? (raw * 0.05f) - 102.4f : NAN;
+    }
+};
+static_assert(8 == sizeof(MsgSteerFordLad1));
+struct MsgSteerFordLad1Cmd : public MsgSteerFordLad1 {
+    static constexpr uint32_t ID = 0x2F1;
+    static constexpr size_t PERIOD_MS = 30;
+    static constexpr size_t TIMEOUT_MS = 350;
+};
+static_assert(8 == sizeof(MsgSteerFordLad1Cmd));
+struct MsgSteerFordLad1Oem : public MsgSteerFordLad1 {
+    static constexpr uint32_t ID = 0x2F3;
+    static constexpr size_t PERIOD_MS = 30;
+    static constexpr size_t TIMEOUT_MS = 200;
+};
+static_assert(8 == sizeof(MsgSteerFordLad1Oem));
+
+struct MsgSteerFordLad3 {
+    static constexpr uint32_t ID = 0x2F4;
+    static constexpr size_t PERIOD_MS = 30;
+    static constexpr size_t TIMEOUT_MS = 200;
+    enum class Confidence : uint8_t {
+        Low = 0,
+        High = 1,
+    };
+    enum class Control : uint8_t {
+        Unavailable = 0,
+        Available = 1,
+        InProgress = 2,
+        RampOut = 3,
+        Denied = 4,
+    };
+    enum class Limit : uint8_t {
+        NotReached = 0,
+        Close = 1,
+        Reached = 2,
+        WithDriverActive = 3,
+    };
+    enum class Capability : uint8_t {
+        None = 0,
+        Limited = 1,
+        Extended = 2,
+        Faulty = 3,
+    };
+    uint8_t :3;
+    Confidence hands_on_confidence :1;
+    uint8_t ldw_available :1; // Lane Departure Warning
+    uint8_t lka_available :1; // Lane Keep Assist / Lane Centering Assist
+    uint8_t deny :1;
+    uint8_t hands_off :1;
+    uint8_t :8;
+    Control control_status :3;
+    uint8_t :5;
+    uint8_t :8;
+    Limit control_limit_status :2;
+    uint8_t :4;
+    Capability control_capability_status :2;
+    uint8_t :8;
+    uint8_t :8;
+    uint8_t :8;
+    void reset() {
+        memset(this, 0x00, sizeof(*this));
+    }
+};
+static_assert(8 == sizeof(MsgSteerFordLad3));
+
 struct MsgReserved1 {
     static constexpr uint32_t ID = 0x360;
     static constexpr size_t TIMEOUT_MS = 500;
@@ -6208,6 +6700,7 @@ struct MsgEcuInfo {
         Version      = 0x00,
         Firmware     = 0x01,
         CfgHash      = 0x04,
+        MonCheck     = 0x06,
         MacAddr      = 0x08,
         License0     = 0x10, // Feature 0
         License1     = 0x11, // Feature 1
@@ -6227,7 +6720,22 @@ struct MsgEcuInfo {
         Logging      = 0x60,
         DateTime     = 0x61,
         Temperature  = 0x62,
+        Startup      = 0xFF,
     };
+    enum class Match : uint8_t {
+        Unknown = 0,
+        Match = 1,
+        Mismatch = 2,
+    };
+    static constexpr Match mergeMatch(Match a, Match b) {
+        if (a == Match::Mismatch || b == Match::Mismatch) {
+            return Match::Mismatch;
+        }
+        if (a == Match::Unknown || b == Match::Unknown) {
+            return Match::Unknown;
+        }
+        return Match::Match;
+    }
     Mux mux;
     union {
         struct {
@@ -6250,6 +6758,17 @@ struct MsgEcuInfo {
             uint8_t :6;
             uint32_t hash;
         } cfg;
+        struct {
+            Match match_fw :2;
+            Match match_cfg :2;
+            uint8_t :4;
+            uint8_t :8;
+            uint8_t :8;
+            uint8_t :8;
+            uint8_t :8;
+            uint8_t :8;
+            uint8_t :8;
+        } monchk;
         struct {
             uint8_t addr0;
             uint8_t addr1;
@@ -6432,6 +6951,8 @@ struct MsgEcuInfo {
                 return NAN;
             }
         } temperature;
+        struct {
+        } startup;
     };
     void reset() {
         memset(this, 0x00, sizeof(*this));
@@ -6449,6 +6970,76 @@ struct MsgEcuInfoThrtlMon : public MsgEcuInfo { static constexpr uint32_t ID = 0
 struct MsgEcuInfoSteerMon : public MsgEcuInfo { static constexpr uint32_t ID = 0x6C8; };
 struct MsgEcuInfoMisc     : public MsgEcuInfo { static constexpr uint32_t ID = 0x6C9; };
 
+struct MsgEcuDiagReq { // ISO-TP
+    enum class MsgId : uint8_t {
+        Info       = 0x00,
+        Reboot     = 0x01,
+        Bootloader = 0x02,
+    };
+    union {
+        MsgId msg_id;
+    };
+};
+struct MsgEcuDiagRsp { // ISO-TP
+    enum class MsgId : uint8_t {
+        Reboot     = 0x01,
+        Bootloader = 0x02,
+        Response   = 0xFF,
+    };
+    union {
+        MsgId msg_id;
+        struct {
+            MsgId msg_id;
+            uint8_t :8;
+            uint16_t version_major;
+            uint16_t version_minor;
+            uint16_t version_build;
+        } info;
+    };
+};
+struct MsgEcuDiagReqGateway  : public MsgEcuDiagReq { static constexpr uint32_t ID = 0x6E0; };
+struct MsgEcuDiagRspGateway  : public MsgEcuDiagRsp { static constexpr uint32_t ID = 0x6E1; };
+struct MsgEcuDiagReqSteer    : public MsgEcuDiagReq { static constexpr uint32_t ID = 0x6E2; };
+struct MsgEcuDiagRspSteer    : public MsgEcuDiagRsp { static constexpr uint32_t ID = 0x6E3; };
+struct MsgEcuDiagReqBrake    : public MsgEcuDiagReq { static constexpr uint32_t ID = 0x6E4; };
+struct MsgEcuDiagRspBrake    : public MsgEcuDiagRsp { static constexpr uint32_t ID = 0x6E5; };
+struct MsgEcuDiagReqThrottle : public MsgEcuDiagReq { static constexpr uint32_t ID = 0x6E6; };
+struct MsgEcuDiagRspThrottle : public MsgEcuDiagRsp { static constexpr uint32_t ID = 0x6E7; };
+struct MsgEcuDiagReqShift    : public MsgEcuDiagReq { static constexpr uint32_t ID = 0x6E8; };
+struct MsgEcuDiagRspShift    : public MsgEcuDiagRsp { static constexpr uint32_t ID = 0x6E9; };
+struct MsgEcuDiagReqBOO      : public MsgEcuDiagReq { static constexpr uint32_t ID = 0x6EA; };
+struct MsgEcuDiagRspBOO      : public MsgEcuDiagRsp { static constexpr uint32_t ID = 0x6EB; };
+struct MsgEcuDiagReqMonitor  : public MsgEcuDiagReq { static constexpr uint32_t ID = 0x6EC; };
+struct MsgEcuDiagRspMonitor  : public MsgEcuDiagRsp { static constexpr uint32_t ID = 0x6ED; };
+struct MsgEcuDiagReqThrtlMon : public MsgEcuDiagReq { static constexpr uint32_t ID = 0x6EE; };
+struct MsgEcuDiagRspThrtlMon : public MsgEcuDiagRsp { static constexpr uint32_t ID = 0x6EF; };
+struct MsgEcuDiagReqSteerMon : public MsgEcuDiagReq { static constexpr uint32_t ID = 0x6F0; };
+struct MsgEcuDiagRspSteerMon : public MsgEcuDiagRsp { static constexpr uint32_t ID = 0x6F1; };
+struct MsgEcuDiagReqMisc     : public MsgEcuDiagReq { static constexpr uint32_t ID = 0x6F2; };
+struct MsgEcuDiagRspMisc     : public MsgEcuDiagRsp { static constexpr uint32_t ID = 0x6F3; };
+
+struct MsgEcuBootReq {}; // ISO-TP
+struct MsgEcuBootRsp {}; // ISO-TP
+struct MsgEcuBootReqGateway  : public MsgEcuBootReq { static constexpr uint32_t ID = 0x700; };
+struct MsgEcuBootRspGateway  : public MsgEcuBootRsp { static constexpr uint32_t ID = 0x701; };
+struct MsgEcuBootReqSteer    : public MsgEcuBootReq { static constexpr uint32_t ID = 0x702; };
+struct MsgEcuBootRspSteer    : public MsgEcuBootRsp { static constexpr uint32_t ID = 0x703; };
+struct MsgEcuBootReqBrake    : public MsgEcuBootReq { static constexpr uint32_t ID = 0x704; };
+struct MsgEcuBootRspBrake    : public MsgEcuBootRsp { static constexpr uint32_t ID = 0x705; };
+struct MsgEcuBootReqThrottle : public MsgEcuBootReq { static constexpr uint32_t ID = 0x706; };
+struct MsgEcuBootRspThrottle : public MsgEcuBootRsp { static constexpr uint32_t ID = 0x707; };
+struct MsgEcuBootReqShift    : public MsgEcuBootReq { static constexpr uint32_t ID = 0x708; };
+struct MsgEcuBootRspShift    : public MsgEcuBootRsp { static constexpr uint32_t ID = 0x709; };
+struct MsgEcuBootReqBOO      : public MsgEcuBootReq { static constexpr uint32_t ID = 0x70A; };
+struct MsgEcuBootRspBOO      : public MsgEcuBootRsp { static constexpr uint32_t ID = 0x70B; };
+struct MsgEcuBootReqMonitor  : public MsgEcuBootReq { static constexpr uint32_t ID = 0x70C; };
+struct MsgEcuBootRspMonitor  : public MsgEcuBootRsp { static constexpr uint32_t ID = 0x70D; };
+struct MsgEcuBootReqThrtlMon : public MsgEcuBootReq { static constexpr uint32_t ID = 0x70E; };
+struct MsgEcuBootRspThrtlMon : public MsgEcuBootRsp { static constexpr uint32_t ID = 0x70F; };
+struct MsgEcuBootReqSteerMon : public MsgEcuBootReq { static constexpr uint32_t ID = 0x710; };
+struct MsgEcuBootRspSteerMon : public MsgEcuBootRsp { static constexpr uint32_t ID = 0x711; };
+struct MsgEcuBootReqMisc     : public MsgEcuBootReq { static constexpr uint32_t ID = 0x712; };
+struct MsgEcuBootRspMisc     : public MsgEcuBootRsp { static constexpr uint32_t ID = 0x713; };
 
 #pragma pack(pop) // Undo packing
 
@@ -6465,7 +7056,7 @@ static_assert(std::is_unsigned<typeof(MsgBrakeDual::pressure_in_1)>());
 static_assert(std::is_unsigned<typeof(MsgSteerInfo::override_torque_threshold)>());
 
 // Verify that IDs are unique and in the desired order of priorities (unit test)
-static constexpr std::array<uint32_t, 95> IDS {
+static constexpr std::array<uint32_t, 142> IDS {
     // Primary reports
     MsgSteerReport1::ID,
     MsgSteerReport1Legacy::ID,
@@ -6506,12 +7097,14 @@ static constexpr std::array<uint32_t, 95> IDS {
     // Secondary sensors
     MsgAccel::ID,
     MsgGyro::ID,
-    MsgWheelSpeed::ID,
+    MsgWheelSpeedRad::ID,
     MsgWheelPosition::ID,
+    MsgWheelSpeedKph::ID,
     MsgMonitorThrtl::ID,
     MsgBrakeDual::ID,
     MsgBrakeAir::ID,
     MsgSteerTorqueOut::ID,
+    MsgSteerAngleSensor::ID,
     // Misc
     MsgMiscCmd::ID,
     MsgTurnSignalCmd::ID,
@@ -6532,6 +7125,11 @@ static constexpr std::array<uint32_t, 95> IDS {
     MsgGpioMiscReport::ID,
     MsgRemoteReport::ID,
     MsgMiscReport3::ID,
+    MsgSteerFordLmc2Cmd::ID,
+    MsgSteerFordLad1Cmd::ID,
+    MsgSteerFordLmc2Oem::ID,
+    MsgSteerFordLad1Oem::ID,
+    MsgSteerFordLad3::ID,
     // Secondary reports
     MsgSteerReport2::ID,
     MsgBrakeReport2::ID,
@@ -6573,11 +7171,53 @@ static constexpr std::array<uint32_t, 95> IDS {
     MsgEcuInfoThrtlMon::ID,
     MsgEcuInfoSteerMon::ID,
     MsgEcuInfoMisc::ID,
+    // ECU diagnostic
+    MsgEcuDiagReqGateway::ID,
+    MsgEcuDiagRspGateway::ID,
+    MsgEcuDiagReqSteer::ID,
+    MsgEcuDiagRspSteer::ID,
+    MsgEcuDiagReqBrake::ID,
+    MsgEcuDiagRspBrake::ID,
+    MsgEcuDiagReqThrottle::ID,
+    MsgEcuDiagRspThrottle::ID,
+    MsgEcuDiagReqShift::ID,
+    MsgEcuDiagRspShift::ID,
+    MsgEcuDiagReqBOO::ID,
+    MsgEcuDiagRspBOO::ID,
+    MsgEcuDiagReqMonitor::ID,
+    MsgEcuDiagRspMonitor::ID,
+    MsgEcuDiagReqThrtlMon::ID,
+    MsgEcuDiagRspThrtlMon::ID,
+    MsgEcuDiagReqSteerMon::ID,
+    MsgEcuDiagRspSteerMon::ID,
+    MsgEcuDiagReqMisc::ID,
+    MsgEcuDiagRspMisc::ID,
+    // ECU bootloading
+    MsgEcuBootReqGateway::ID,
+    MsgEcuBootRspGateway::ID,
+    MsgEcuBootReqSteer::ID,
+    MsgEcuBootRspSteer::ID,
+    MsgEcuBootReqBrake::ID,
+    MsgEcuBootRspBrake::ID,
+    MsgEcuBootReqThrottle::ID,
+    MsgEcuBootRspThrottle::ID,
+    MsgEcuBootReqShift::ID,
+    MsgEcuBootRspShift::ID,
+    MsgEcuBootReqBOO::ID,
+    MsgEcuBootRspBOO::ID,
+    MsgEcuBootReqMonitor::ID,
+    MsgEcuBootRspMonitor::ID,
+    MsgEcuBootReqThrtlMon::ID,
+    MsgEcuBootRspThrtlMon::ID,
+    MsgEcuBootReqSteerMon::ID,
+    MsgEcuBootRspSteerMon::ID,
+    MsgEcuBootReqMisc::ID,
+    MsgEcuBootRspMisc::ID,
 };
 template <typename T, size_t N>
 static constexpr bool _is_sorted_unique(const std::array<T, N> &arr) {
     for (size_t i = 1; i < arr.size(); i++) {
-        if (arr[i-1] > arr[i]) {
+        if (arr[i-1] >= arr[i]) {
             return false;
         }
     }
@@ -6594,4 +7234,3 @@ static_assert(_is_sorted_unique(IDS));
 #undef M_PI_DBW
 #undef M_PI
 #endif
-

@@ -8,3 +8,5 @@ uint8 OFFSET_UNKNOWN=0
 uint8 OFFSET_RELATAIVE=1
 uint8 OFFSET_ABSOLUTE=2
 uint8 OFFSET_INTERNAL=3
+
+float32 steering_wheel_angle_error  # deg

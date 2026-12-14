@@ -2,6 +2,20 @@
 Changelog for package ds_dbw
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+2.4.4 (2026-12-14)
+------------------
+
+2.4.3 (2026-10-06)
+------------------
+
+2.4.2 (2026-09-16)
+------------------
+
+2.4.1 (2026-07-29)
+------------------
+* Add support for Ubuntu Resolute with ROS Lyrical in ROS install script
+* Contributors: Ryan Kaddis
+
 2.4.0 (2026-05-28)
 ------------------
 * ROS Lyrical: CMake 3.22 minimum, replace ament_target_dependencies() with target_link_libraries()
