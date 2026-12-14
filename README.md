@@ -1,3 +1,30 @@
+## dbw_ros (jazzy) - 2.4.4-1
+
+The packages in the `dbw_ros` repository were released into the `jazzy` distro by running `/usr/bin/bloom-release --ros-distro jazzy dbw_ros` on `Mon, 14 Dec 2026 17:58:42 -0000`
+
+These packages were released:
+- `ds_dbw`
+- `ds_dbw_can`
+- `ds_dbw_joystick_demo`
+- `ds_dbw_msgs`
+
+Version of package(s) in repository `dbw_ros`:
+
+- upstream repository: https://bitbucket.org/dataspeedinc/dbw_ros.git
+- release repository: https://github.com/DataspeedInc-release/dbw_ros-release.git
+- rosdistro version: `2.4.0-1`
+- old version: `2.4.0-1`
+- new version: `2.4.4-1`
+
+Versions of tools used:
+
+- bloom version: `0.14.4`
+- catkin_pkg version: `1.1.1`
+- rosdep version: `0.27.0`
+- rosdistro version: `1.1.0`
+- vcstools version: `0.1.42`
+
+
 ## dbw_ros (lyrical) - 2.4.0-1
 
 The packages in the `dbw_ros` repository were released into the `lyrical` distro by running `/usr/bin/bloom-release --ros-distro lyrical dbw_ros` on `Wed, 10 Jun 2026 14:10:50 -0000`
