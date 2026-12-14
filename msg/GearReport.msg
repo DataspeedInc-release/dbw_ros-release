@@ -18,9 +18,10 @@ GearManual gear_manual
 # Gear number command (when in manual)
 GearManual cmd_manual
 
-#
+# Statuses
 bool reject_new
 bool power_latched
+bool shift_in_progress
 bool external_control
 
 # Faults
@@ -35,6 +36,9 @@ bool bad_crc # CRC error on most recent command
 # Degradation of any kind
 bool degraded
 
+# USB connected
+bool usb_connected
+
 # Actuator temperature
 float32 actuator_temp # degC
 
@@ -44,8 +48,9 @@ bool support_cmd_manual
 # All conditions required for calibration satisfied
 bool ready_to_calibrate
 
-# Request brake apply for gear shift calibration
-bool req_brake_cal
+# Request brake apply/release
+bool req_brake_cal     # Apply for gear shift calibration
+bool req_brake_release # Zero for a second to cycle BTSI
 
 # Command source
 CmdSrc cmd_src
