@@ -19,3 +19,4 @@ bool ignore
 uint8 CMD_NONE=0        # Command  Rate-limit  Range     Note
 uint8 CMD_PEDAL_RAW=13  # %        %/s         0 to 100  Raw pedal sensor units
 uint8 CMD_PERCENT=14    # %        %/s         0 to 100  Percent
+uint8 CMD_CALIBRATE=15  # n/a      n/a         n/a       Request throttle calibration
