@@ -30,6 +30,8 @@ elif [ "$codename" = "jammy" ]; then
   ROS_DISTRO=humble
 elif [ "$codename" = "noble" ]; then
   ROS_DISTRO=jazzy
+elif [ "$codename" = "resolute" ]; then
+  ROS_DISTRO=lyrical
 else
   echo "Unable to determine ROS version for OS codename '"$codename"'"
   exit 1

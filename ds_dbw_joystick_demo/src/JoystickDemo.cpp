@@ -103,6 +103,30 @@ float thrtlDefaultMax(uint8_t cmd_type) {
     default: return 0;
   }
 }
+float ulcDefaultSpeedMax(uint8_t cmd_type) {
+  switch (cmd_type) {
+    case UlcCmd::CMD_NONE:     return 0;
+    case UlcCmd::CMD_VELOCITY: return 10; // m/s
+    case UlcCmd::CMD_ACCEL:    return 0;
+    default: return 0;
+  }
+}
+float ulcDefaultAccel(uint8_t cmd_type) {
+  switch (cmd_type) {
+    case UlcCmd::CMD_NONE:     return 0;
+    case UlcCmd::CMD_VELOCITY: return 0; // m/s^2 (auto)
+    case UlcCmd::CMD_ACCEL:    return 3; // m/s^2
+    default: return 0;
+  }
+}
+float ulcDefaultDecel(uint8_t cmd_type) {
+  switch (cmd_type) {
+    case UlcCmd::CMD_NONE:     return 0;
+    case UlcCmd::CMD_VELOCITY: return 0; // m/s^2 (auto)
+    case UlcCmd::CMD_ACCEL:    return 5; // m/s^2
+    default: return 0;
+  }
+}
 
 JoystickDemo::JoystickDemo(const rclcpp::NodeOptions &options) : rclcpp::Node("joy_demo", options) {
   startup_stamp_ = ros_clock_.now();
@@ -118,10 +142,18 @@ JoystickDemo::JoystickDemo(const rclcpp::NodeOptions &options) : rclcpp::Node("j
   thrtl_ = declare_parameter("thrtl", thrtl_);
   shift_ = declare_parameter("shift", shift_);
   misc_ = declare_parameter("misc", misc_);
+  ulc_ = declare_parameter("ulc", ulc_);
 
   steer_cmd_type_ = steerCmdType(declare_parameter("steer_cmd_type", ""));
   brake_cmd_type_ = brakeCmdType(declare_parameter("brake_cmd_type", ""));
   thrtl_cmd_type_ = thrtlCmdType(declare_parameter("thrtl_cmd_type", ""));
+  ulc_cmd_type_ = ulcCmdType(declare_parameter("ulc_cmd_type", ""));
+  if (ulc_ && ulc_cmd_type_ == UlcCmd::CMD_ACCEL) {
+    brake_ = false;
+    thrtl_ = false;
+  }
+
+  steer_control_mode_ = steerControlMode(declare_parameter("steer_control_mode", ""));
 
   steer_max_ = steerDefaultMax(steer_cmd_type_);
   brake_min_ = brakeDefaultMin(brake_cmd_type_);
@@ -141,10 +173,27 @@ JoystickDemo::JoystickDemo(const rclcpp::NodeOptions &options) : rclcpp::Node("j
   thrtl_inc_ = declare_parameter("thrtl_inc", thrtl_inc_);
   thrtl_dec_ = declare_parameter("thrtl_dec", thrtl_dec_);
 
+  ulc_speed_ = ulcDefaultSpeedMax(ulc_cmd_type_);
+  ulc_accel_ = ulcDefaultAccel(ulc_cmd_type_);
+  ulc_decel_ = ulcDefaultDecel(ulc_cmd_type_);
+  try { ulc_speed_ = std::abs(declare_parameter("ulc_speed", ulc_speed_)); } catch (...) {}
+  try { ulc_accel_ = std::abs(declare_parameter("ulc_accel", ulc_accel_)); } catch (...) {}
+  try { ulc_decel_ = std::abs(declare_parameter("ulc_decel", ulc_decel_)); } catch (...) {}
+  if (ulc_cmd_type_ == UlcCmd::CMD_VELOCITY && !(ulc_speed_ > 0)) {
+    ulc_speed_ = ulcDefaultSpeedMax(ulc_cmd_type_);
+  }
+  if (ulc_cmd_type_ == UlcCmd::CMD_ACCEL && !(ulc_accel_ > 0)) {
+    ulc_accel_ = ulcDefaultAccel(ulc_cmd_type_);
+  }
+  if (ulc_cmd_type_ == UlcCmd::CMD_ACCEL && !(ulc_decel_ > 0)) {
+    ulc_decel_ = ulcDefaultDecel(ulc_cmd_type_);
+  }
+
   steer_passthrough_ = declare_parameter("steer_passthrough", steer_passthrough_);
   brake_precharge_ = declare_parameter("brake_precharge", brake_precharge_);
   parking_brake_ = declare_parameter("parking_brake", parking_brake_);
   headlights_ = declare_parameter("headlights", headlights_);
+  system_dynamic_ = declare_parameter("system_dynamic", system_dynamic_);
 
   using std::placeholders::_1;
   sub_joy_ = create_subscription<sensor_msgs::msg::Joy>("/joy", 1, std::bind(&JoystickDemo::recvJoy, this, _1));
@@ -159,6 +208,9 @@ JoystickDemo::JoystickDemo(const rclcpp::NodeOptions &options) : rclcpp::Node("j
   data_.joy_throttle_valid = false;
   data_.joy_brake_valid = false;
 
+  if (enable_ || system_dynamic_) {
+    pub_system_ = create_publisher<SystemCmd>("system/cmd", 1);
+  }
   if (steer_) {
     pub_steer_ = create_publisher<SteeringCmd>("steering/cmd", 1);
   }
@@ -172,13 +224,12 @@ JoystickDemo::JoystickDemo(const rclcpp::NodeOptions &options) : rclcpp::Node("j
     pub_gear_ = create_publisher<GearCmd>("gear/cmd", 1);
     sub_gear_ = create_subscription<GearReport>("gear/report", 1, std::bind(&JoystickDemo::recvGear, this, _1));
   }
+  if (ulc_) {
+    pub_ulc_ = create_publisher<UlcCmd>("ulc/cmd", 1);
+  }
   if (misc_) {
     pub_turn_signal_ = create_publisher<TurnSignalCmd>("turn_signal/cmd", 1);
     pub_misc_ = create_publisher<MiscCmd>("misc/cmd", 1);
-  }
-  if (enable_) {
-    pub_enable_ = create_publisher<std_msgs::msg::Empty>("enable", 1);
-    pub_disable_ = create_publisher<std_msgs::msg::Empty>("disable", 1);
   }
 
   // Initilize timestamp to be old (timeout)
@@ -226,12 +277,13 @@ void JoystickDemo::cmdCallback() {
 
   // Steering
   if (steer_) {
-    if (std::abs(velocity) > 45 * KPH_TO_MPS) { // 45 kph
+    bool lane_keep = steer_control_mode_ == ds_dbw_msgs::msg::SteeringCmd::CONTROL_LANE_KEEP;
+    if (std::abs(velocity) > 45 * KPH_TO_MPS && !lane_keep) { // 45 kph
       if (!disallow_steer_cmd_) {
         disallow_steer_cmd_ = true;
         RCLCPP_WARN(get_logger(), "Disabling steering commands due to excessive vehicle velocity");
       }
-    } else if (std::abs(velocity) < 10 * KPH_TO_MPS) { // 10 kph
+    } else if (std::abs(velocity) < 10 * KPH_TO_MPS || lane_keep) { // 10 kph
       if (disallow_steer_cmd_) {
         disallow_steer_cmd_ = false;
         RCLCPP_INFO(get_logger(), "Re-enabling steering commands at lower vehicle velocity");
@@ -248,10 +300,11 @@ void JoystickDemo::cmdCallback() {
         msg.cmd_type = steer_cmd_type_;
         msg.cmd_rate  = steer_rate_;
         msg.cmd_accel = steer_accel_;
+        msg.control_mode = steer_control_mode_;
         msg.torque_passthrough = steer_passthrough_;
         float steering_joy = data_.steering_joy;
         if (!data_.steering_mult) {
-          steering_joy *= 0.5;
+          steering_joy *= 0.5f;
         }
         if (steerLpfCmd(steer_cmd_type_)) {
           constexpr float TAU = 0.1;
@@ -266,13 +319,36 @@ void JoystickDemo::cmdCallback() {
     }
   }
 
+  // ULC
+  bool ulc_brake = false;
+  if (ulc_) {
+    UlcCmd msg;
+    msg.enable = true;
+    msg.cmd_type = ulc_cmd_type_;
+    if (ulc_cmd_type_ == UlcCmd::CMD_VELOCITY) {
+      msg.cmd = data_.throttle_joy * ulc_speed_;
+      msg.limit_accel = ulc_accel_;
+      msg.limit_decel = ulc_decel_;
+      if (data_.brake_joy > 1e-5f) {
+        ulc_brake = true; // Preempt ULC speed command with brake command
+      }
+    } else if (ulc_cmd_type_ == UlcCmd::CMD_ACCEL) {
+      if (data_.brake_joy > 1e-5f) {
+        msg.cmd = data_.brake_joy * -ulc_decel_;
+      } else {
+        msg.cmd = data_.throttle_joy * ulc_accel_;
+      }
+    }
+    pub_ulc_->publish(msg);
+  }
+
   // Brake
-  if (brake_) {
+  if (brake_ && (!ulc_ || ulc_brake)) {
     BrakeCmd msg;
     msg.enable = true;
     msg.ignore = ignore_;
     msg.cmd_type = brake_cmd_type_;
-    if (abs(data_.brake_joy) < 1e-5f
+    if (std::abs(data_.brake_joy) < 1e-5f
      && brake_cmd_type_ >= BrakeCmd::CMD_ACCEL
      && brake_cmd_type_ <= BrakeCmd::CMD_ACCEL_AEB) {
       msg.cmd = BrakeCmd::CMD_ACCEL_PASSIVE;
@@ -286,12 +362,12 @@ void JoystickDemo::cmdCallback() {
   }
 
   // Throttle
-  if (thrtl_) {
+  if (thrtl_ && (!ulc_ || ulc_brake)) {
     ThrottleCmd msg;
     msg.enable = true;
     msg.ignore = ignore_;
     msg.cmd_type = thrtl_cmd_type_;
-    msg.cmd = data_.throttle_joy * (thrtl_max_ - thrtl_min_) + thrtl_min_;
+    msg.cmd = ulc_brake ? 0 : data_.throttle_joy * (thrtl_max_ - thrtl_min_) + thrtl_min_;
     msg.rate_inc = thrtl_inc_;
     msg.rate_dec = thrtl_dec_;
     pub_thrtl_->publish(msg);
@@ -469,13 +545,22 @@ void JoystickDemo::recvJoy(const sensor_msgs::msg::Joy::ConstSharedPtr msg) {
     data_.headlight_high = false;
   }
 
+  // Dynamic mode changes
+  if (system_dynamic_) {
+    if (msg->axes[AXIS_SYSTEM_DYNAMIC] > 0.5) {
+      pub_system_->publish(SystemCmd().set__cmd(SystemCmd::CMD_DYNAMIC_ALL_OR_NONE));
+    } else if (msg->axes[AXIS_SYSTEM_DYNAMIC] < -0.5) {
+      pub_system_->publish(SystemCmd().set__cmd(SystemCmd::CMD_DYNAMIC_PARTIAL));
+    }
+  }
+
   // Optional enable and disable buttons
   if (enable_) {
     if (msg->buttons[BTN_ENABLE]) {
-      pub_enable_->publish(std_msgs::msg::Empty());
+      pub_system_->publish(SystemCmd().set__cmd(SystemCmd::CMD_ENABLE));
     }
     if (msg->buttons[BTN_DISABLE]) {
-      pub_disable_->publish(std_msgs::msg::Empty());
+      pub_system_->publish(SystemCmd().set__cmd(SystemCmd::CMD_DISABLE));
     }
   }
 

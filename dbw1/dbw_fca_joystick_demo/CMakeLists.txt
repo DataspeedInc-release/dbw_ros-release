@@ -1,9 +1,9 @@
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.22)
 project(dbw_fca_joystick_demo)
 
-# Default to C++17
+# Default to C++20
 if(NOT CMAKE_CXX_STANDARD)
-  set(CMAKE_CXX_STANDARD 17)
+  set(CMAKE_CXX_STANDARD 20)
 endif()
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
@@ -27,13 +27,13 @@ add_library(${PROJECT_NAME} SHARED
   "src/JoystickDemo.cpp"
 )
 
-ament_target_dependencies(${PROJECT_NAME}
-  rclcpp
-  rclcpp_components
-  dataspeed_dbw_common
-  std_msgs
-  sensor_msgs
-  dbw_fca_msgs
+target_link_libraries(${PROJECT_NAME}
+  rclcpp::rclcpp
+  rclcpp_components::component
+  rclcpp_components::component_manager
+  ${std_msgs_TARGETS}
+  ${sensor_msgs_TARGETS}
+  ${dbw_fca_msgs_TARGETS}
 )
 
 install(TARGETS ${PROJECT_NAME}
