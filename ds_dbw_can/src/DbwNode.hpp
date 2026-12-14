@@ -54,6 +54,7 @@
 #include <ds_dbw_msgs/msg/monitor_report.hpp>
 #include <ds_dbw_msgs/msg/monitor_throttle.hpp>
 #include <ds_dbw_msgs/msg/monitor_steer_rate_debug.hpp>
+#include <ds_dbw_msgs/msg/system_cmd.hpp>
 #include <ds_dbw_msgs/msg/system_report.hpp>
 #include <ds_dbw_msgs/msg/vehicle_velocity.hpp>
 #include <ds_dbw_msgs/msg/throttle_info.hpp>
@@ -65,6 +66,9 @@
 #include <ds_dbw_msgs/msg/steering_info.hpp>
 #include <ds_dbw_msgs/msg/steering_torque_out.hpp>
 #include <ds_dbw_msgs/msg/steering_offset.hpp>
+#include <ds_dbw_msgs/msg/steer_ford_lmc2.hpp>
+#include <ds_dbw_msgs/msg/steer_ford_lad1.hpp>
+#include <ds_dbw_msgs/msg/steer_ford_lad3.hpp>
 #include <ds_dbw_msgs/msg/ulc_cmd.hpp>
 #include <ds_dbw_msgs/msg/ulc_report.hpp>
 #include <ds_dbw_msgs/msg/remote_report.hpp>
@@ -115,12 +119,17 @@ public:
 
 private:
   void timerCallback();
+  void socketcanTimerCallback();
   void recvEnable(const std_msgs::msg::Empty::ConstSharedPtr);
   void recvDisable(const std_msgs::msg::Empty::ConstSharedPtr);
   void recvCAN(const can_msgs::msg::Frame::ConstSharedPtr);
   void recvCanImu(const std::vector<can_msgs::msg::Frame::ConstSharedPtr>& msgs);
   void recvCanMisc(const std::vector<can_msgs::msg::Frame::ConstSharedPtr>& msgs);
+  void recvSystemCmdEnum(const MsgSystemCmd::Cmd cmd);
+  void recvSystemCmd(const ds_dbw_msgs::msg::SystemCmd::ConstSharedPtr msg);
   void recvSteeringCmd(const ds_dbw_msgs::msg::SteeringCmd::ConstSharedPtr msg);
+  void recvSteerFordLmc2Cmd(const ds_dbw_msgs::msg::SteerFordLmc2::ConstSharedPtr msg);
+  void recvSteerFordLad1Cmd(const ds_dbw_msgs::msg::SteerFordLad1::ConstSharedPtr msg);
   void recvBrakeCmd(const ds_dbw_msgs::msg::BrakeCmd::ConstSharedPtr msg);
   void recvThrottleCmd(const ds_dbw_msgs::msg::ThrottleCmd::ConstSharedPtr msg);
   void recvGearCmd(const ds_dbw_msgs::msg::GearCmd::ConstSharedPtr msg);
@@ -135,23 +144,20 @@ private:
   void recvSteeringCalibrate(const std_msgs::msg::Empty::ConstSharedPtr msg);
 
   // Transmitted CAN messages
-  #pragma GCC diagnostic push
-  #pragma GCC diagnostic ignored "-Wmissing-field-initializers"
-  MsgSteerCmdUsr     msg_steer_cmd_ = {0};
-  MsgBrakeCmdUsr     msg_brake_cmd_ = {0};
-  MsgThrtlCmdUsr     msg_thrtl_cmd_ = {0};
-  MsgGearCmdUsr      msg_gear_cmd_ = {Gear::None};
-  MsgMonitorCmd      msg_monitor_cmd_ = {MsgMonitorCmd::CmdType::None};
-  MsgSystemCmd       msg_system_cmd_ = {MsgSystemCmd::Cmd::None};
-  MsgUlcCmd          msg_ulc_cmd_ = {0};
-  MsgUlcCfg          msg_ulc_cfg_ = {0};
-  MsgTurnSignalCmd   msg_turn_signal_cmd_ = {TurnSignal::None};
-  MsgDriveModeCmd    msg_drive_mode_cmd_ = {DriveMode::Unknown};
-  MsgMiscCmd         msg_misc_cmd_ = {TurnSignal::None};
-  MsgGpioGatewayCmd  msg_gpio_gateway_cmd_ = {MsgGpioCmd::GpioCmd::Passive};
-  MsgGpioShiftCmd    msg_gpio_shift_cmd_ = {MsgGpioCmd::GpioCmd::Passive};
-  MsgGpioMiscCmd     msg_gpio_misc_cmd_ = {MsgGpioCmd::GpioCmd::Passive};
-  #pragma GCC diagnostic pop
+  MsgSteerCmdUsr     msg_steer_cmd_ = {};
+  MsgBrakeCmdUsr     msg_brake_cmd_ = {};
+  MsgThrtlCmdUsr     msg_thrtl_cmd_ = {};
+  MsgGearCmdUsr      msg_gear_cmd_ = {};
+  MsgMonitorCmd      msg_monitor_cmd_ = {};
+  MsgSystemCmd       msg_system_cmd_ = {};
+  MsgUlcCmd          msg_ulc_cmd_ = {};
+  MsgUlcCfg          msg_ulc_cfg_ = {};
+  MsgTurnSignalCmd   msg_turn_signal_cmd_ = {};
+  MsgDriveModeCmd    msg_drive_mode_cmd_ = {};
+  MsgMiscCmd         msg_misc_cmd_ = {};
+  MsgGpioGatewayCmd  msg_gpio_gateway_cmd_ = {};
+  MsgGpioShiftCmd    msg_gpio_shift_cmd_ = {};
+  MsgGpioMiscCmd     msg_gpio_misc_cmd_ = {};
 
   // Received CAN messages (with validation)
   CanMsgRecvCrcRc<MsgSteerReport1>     msg_steer_rpt_1_;
@@ -181,13 +187,18 @@ private:
   CanMsgRecvCrcRc<MsgPropulsionInfo>   msg_propulsion_info_;
   CanMsgRecvCrcRc<MsgSteerInfo>        msg_steer_info_;
   CanMsgRecvCrcRc<MsgSteerTorqueOut>   msg_steer_torque_out_;
+  CanMsgRecvCrcRc<MsgSteerAngleSensor> msg_steer_angle_sensor_;
   CanMsgRecvCrcRc<MsgSteerOffset>      msg_steer_offset_;
+  CanMsgRecv     <MsgSteerFordLmc2Oem> msg_steer_ford_lmc2_oem_;
+  CanMsgRecv     <MsgSteerFordLad1Oem> msg_steer_ford_lad1_oem_;
+  CanMsgRecv     <MsgSteerFordLad3>    msg_steer_ford_lad3_;
   CanMsgRecvCrcRc<MsgRemoteReport>     msg_remote_rpt_;
   CanMsgRecvCrcRc<MsgRemoteReportLegacy> msg_remote_rpt_legacy_;
   CanMsgRecvCrcRc<MsgUlcReport>        msg_ulc_rpt_;
   CanMsgRecvCrcRc<MsgAccel>            msg_accel_;
   CanMsgRecvCrcRc<MsgGyro>             msg_gyro_;
-  CanMsgRecv     <MsgWheelSpeed>       msg_wheel_speed_;
+  CanMsgRecv     <MsgWheelSpeedRad>    msg_wheel_speed_rad_;
+  CanMsgRecv     <MsgWheelSpeedKph>    msg_wheel_speed_kph_;
   CanMsgRecv     <MsgWheelPosition>    msg_wheel_position_;
   CanMsgRecvCrcRc<MsgTurnSignalReport> msg_turn_signal_rpt_;
   CanMsgRecvCrcRc<MsgDriveModeReport1> msg_drive_mode_rpt_1_;
@@ -228,6 +239,17 @@ private:
   }
   bool modeSyncNone(Stamp stamp) const { // Managed here
     return !modeSyncFull(stamp);
+  }
+  bool modeSyncDynamic(Stamp stamp) const {
+    return msg_system_rpt_.valid(stamp)
+        && msg_system_rpt_.msg().system_sync_mode >= SystemSyncMode::Dynamic
+        && msg_system_rpt_.msg().system_sync_mode <= SystemSyncMode::DynamicWithBtn;
+  }
+  const char * strSyncMode(Stamp stamp) const {
+    if (msg_system_rpt_.valid(stamp)) {
+      return systemSyncModeToString(msg_system_rpt_.msg().system_sync_mode);
+    }
+    return "";
   }
 
   // With firmware mode sync
@@ -273,7 +295,8 @@ private:
   bool prev_enable_ = true;
   bool enabled(Stamp stamp) const {
     if (modeSyncNone(stamp)) {
-      return enable_ && !fault(stamp) && !override(stamp);
+      return enable_ && (!system_faults_ || !fault(stamp))
+                     && (!system_overrides_ || !override(stamp));
     } else {
       return msg_system_rpt_.valid(stamp)
           && msg_system_rpt_.msg().state == MsgSystemReport::State::Active;
@@ -306,9 +329,9 @@ private:
     bool enabled_ = false;
     bool timeout_ = false;
   };
-  WarnTimeout<MsgSteerCmd, MsgSteerReport1> warn_timeout_steer_ = WarnTimeout<MsgSteerCmd, MsgSteerReport1>(*this, "Steering");
-  WarnTimeout<MsgBrakeCmd, MsgBrakeReport1> warn_timeout_brake_ = WarnTimeout<MsgBrakeCmd, MsgBrakeReport1>(*this, "Brake");
-  WarnTimeout<MsgThrtlCmd, MsgThrtlReport1> warn_timeout_thrtl_ = WarnTimeout<MsgThrtlCmd, MsgThrtlReport1>(*this, "Throttle");
+  WarnTimeout<MsgSteerCmd, MsgSteerReport1> warn_timeout_steer_{*this, "Steering"};
+  WarnTimeout<MsgBrakeCmd, MsgBrakeReport1> warn_timeout_brake_{*this, "Brake"};
+  WarnTimeout<MsgThrtlCmd, MsgThrtlReport1> warn_timeout_thrtl_{*this, "Throttle"};
 
   // Legacy mesages
   enum class LegacyType : int {
@@ -359,6 +382,10 @@ private:
   // Frame ID
   std::string frame_id_ = "base_footprint";
 
+  // System sync implementation (when not implemented in DBW with SystemSyncMode=None)
+  bool system_faults_ = true;
+  bool system_overrides_ = true;
+
   // Use system enable/disable buttons
   bool buttons_ = true;
 
@@ -374,7 +401,10 @@ private:
   rclcpp::Subscription<std_msgs::msg::Empty>::SharedPtr sub_enable_;
   rclcpp::Subscription<std_msgs::msg::Empty>::SharedPtr sub_disable_;
   rclcpp::Subscription<can_msgs::msg::Frame>::SharedPtr sub_can_;
+  rclcpp::Subscription<ds_dbw_msgs::msg::SystemCmd>::SharedPtr sub_system_;
   rclcpp::Subscription<ds_dbw_msgs::msg::SteeringCmd>::SharedPtr sub_steer_;
+  rclcpp::Subscription<ds_dbw_msgs::msg::SteerFordLmc2>::SharedPtr sub_steer_ford_lmc2_;
+  rclcpp::Subscription<ds_dbw_msgs::msg::SteerFordLad1>::SharedPtr sub_steer_ford_lad1_;
   rclcpp::Subscription<ds_dbw_msgs::msg::BrakeCmd>::SharedPtr sub_brake_;
   rclcpp::Subscription<ds_dbw_msgs::msg::ThrottleCmd>::SharedPtr sub_thrtl_;
   rclcpp::Subscription<ds_dbw_msgs::msg::GearCmd>::SharedPtr sub_gear_;
@@ -412,6 +442,9 @@ private:
   rclcpp::Publisher<ds_dbw_msgs::msg::SteeringInfo>::SharedPtr pub_steer_info_;
   rclcpp::Publisher<ds_dbw_msgs::msg::SteeringTorqueOut>::SharedPtr pub_steer_torque_out_;
   rclcpp::Publisher<ds_dbw_msgs::msg::SteeringOffset>::SharedPtr pub_steer_offset_;
+  rclcpp::Publisher<ds_dbw_msgs::msg::SteerFordLmc2>::SharedPtr pub_steer_ford_lmc2_;
+  rclcpp::Publisher<ds_dbw_msgs::msg::SteerFordLad1>::SharedPtr pub_steer_ford_lad1_;
+  rclcpp::Publisher<ds_dbw_msgs::msg::SteerFordLad3>::SharedPtr pub_steer_ford_lad3_;
   rclcpp::Publisher<ds_dbw_msgs::msg::RemoteReport>::SharedPtr pub_remote_rpt_;
   rclcpp::Publisher<ds_dbw_msgs::msg::UlcReport>::SharedPtr pub_ulc_;
   rclcpp::Publisher<ds_dbw_msgs::msg::WheelSpeeds>::SharedPtr pub_wheel_speeds_;
@@ -438,6 +471,7 @@ private:
 
   // Periodic timer
   rclcpp::TimerBase::SharedPtr timer_;
+  rclcpp::TimerBase::SharedPtr socketcan_timer_;
 
   // Time Synchronization
   dataspeed_can_msg_filters::ApproximateTime sync_imu_;
