@@ -36,6 +36,7 @@ bool fault_aped_sensor_1
 bool fault_aped_sensor_2
 bool fault_aped_sensor_mismatch
 bool fault_actuator_pedal_sensor
+bool fault_actuator_config
 bool fault_control_performance
 bool fault_param_mismatch
 bool fault_param_limits
