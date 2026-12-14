@@ -58,6 +58,7 @@ bool fault_bped_sensor_2
 bool fault_bped_sensor_mismatch
 bool fault_actuator_1
 bool fault_actuator_2
+bool fault_actuator_config
 bool fault_actuator_hold_duration
 bool fault_actuator_hot
 bool fault_control_performance
