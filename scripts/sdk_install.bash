@@ -10,6 +10,9 @@ elif [ -e /opt/ros/humble/setup.bash ]; then
 elif [ -e /opt/ros/jazzy/setup.bash ]; then
   echo "Detected ROS Jazzy."
   source /opt/ros/jazzy/setup.bash
+elif [ -e /opt/ros/lyrical/setup.bash ]; then
+  echo "Detected ROS Lyrical."
+  source /opt/ros/lyrical/setup.bash
 else
   echo "Failed to detected ROS version."
   exit 1
