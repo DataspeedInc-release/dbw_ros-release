@@ -12,6 +12,8 @@ bool degraded_comms_dbw_gear
 bool degraded_comms_vehicle
 bool degraded_comms_actuator
 bool degraded_internal
+bool degraded_actuator_lane_keep_deny
+bool degraded_angle_sensor
 bool degraded_stall
 bool degraded_control_performance
 bool degraded_param_mismatch
@@ -35,6 +37,7 @@ bool fault_comms_actuator
 bool fault_internal
 bool fault_vehicle
 bool fault_vehicle_speed
+bool fault_actuator_lane_keep_deny
 bool fault_angle_sensor
 bool fault_torque_sensor_1
 bool fault_torque_sensor_2
