@@ -25,6 +25,8 @@
 
   <!-- Vehicle Interface -->
   <arg name="frame_id" default="base_footprint"/>
+  <arg name="system_faults" default="true"/>
+  <arg name="system_overrides" default="true"/>
   <arg name="warn_cmds" default="true"/>
   <arg name="buttons" default="true"/>
   <arg name="monitor_prints" default="true"/>
@@ -34,6 +36,8 @@
       <remap from="can_rx" to="$(var can_ns)/can_rx"/>
       <remap from="can_tx" to="$(var can_ns)/can_tx"/>
       <param name="frame_id" value="$(var frame_id)" />
+      <param name="system_faults" value="$(var system_faults)" />
+      <param name="system_overrides" value="$(var system_overrides)" />
       <param name="warn_cmds" value="$(var warn_cmds)" />
       <param name="buttons" value="$(var buttons)" />
       <param name="monitor_prints" value="$(var monitor_prints)" />
