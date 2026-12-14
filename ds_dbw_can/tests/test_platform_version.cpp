@@ -82,25 +82,28 @@ TEST(PlatformVersion, operators) {
 
 // Test platformToString()
 TEST(PlatformVersion, platformToString) {
-  EXPECT_STREQ("FORD_CD4",         platformToString(Platform::FORD_CD4));
-  EXPECT_STREQ("FORD_U6",          platformToString(Platform::FORD_U6));
-  EXPECT_STREQ("FORD_CD5",         platformToString(Platform::FORD_CD5));
-  EXPECT_STREQ("FORD_GE1",         platformToString(Platform::FORD_GE1));
-  EXPECT_STREQ("FORD_P702",        platformToString(Platform::FORD_P702));
-  EXPECT_STREQ("FORD_V3",          platformToString(Platform::FORD_V3));
-  EXPECT_STREQ("FORD_P702R",       platformToString(Platform::FORD_P702R));
-  EXPECT_STREQ("FORD_NGDV",        platformToString(Platform::FORD_NGDV));
-  EXPECT_STREQ("FORD_P708",        platformToString(Platform::FORD_P708));
-  EXPECT_STREQ("FCA_RU",           platformToString(Platform::FCA_RU));
-  EXPECT_STREQ("FCA_WK2",          platformToString(Platform::FCA_WK2));
-  EXPECT_STREQ("GM_ISV",           platformToString(Platform::GM_ISV));
-  EXPECT_STREQ("POLARIS_GEM",      platformToString(Platform::POLARIS_GEM));
-  EXPECT_STREQ("POLARIS_RZRXP",    platformToString(Platform::POLARIS_RZRXP));
-  EXPECT_STREQ("POLARIS_RANGERXP", platformToString(Platform::POLARIS_RANGERXP));
-  EXPECT_STREQ("POLARIS_RZRR",     platformToString(Platform::POLARIS_RZRR));
-  EXPECT_STREQ("POLARIS_RANGERXD", platformToString(Platform::POLARIS_RANGERXD));
-  EXPECT_STREQ("POLARIS_MRZRA",    platformToString(Platform::POLARIS_MRZRA));
-  EXPECT_STREQ("WAEV_GEM",         platformToString(Platform::WAEV_GEM));
+  EXPECT_STREQ("FORD_CD4",          platformToString(Platform::FORD_CD4));
+  EXPECT_STREQ("FORD_U6",           platformToString(Platform::FORD_U6));
+  EXPECT_STREQ("FORD_CD5",          platformToString(Platform::FORD_CD5));
+  EXPECT_STREQ("FORD_GE1",          platformToString(Platform::FORD_GE1));
+  EXPECT_STREQ("FORD_P702",         platformToString(Platform::FORD_P702));
+  EXPECT_STREQ("FORD_V3",           platformToString(Platform::FORD_V3));
+  EXPECT_STREQ("FORD_P702R",        platformToString(Platform::FORD_P702R));
+  EXPECT_STREQ("FORD_NGDV",         platformToString(Platform::FORD_NGDV));
+  EXPECT_STREQ("FORD_P708",         platformToString(Platform::FORD_P708));
+  EXPECT_STREQ("FCA_RU",            platformToString(Platform::FCA_RU));
+  EXPECT_STREQ("FCA_WK2",           platformToString(Platform::FCA_WK2));
+  EXPECT_STREQ("GM_ISV",            platformToString(Platform::GM_ISV));
+  EXPECT_STREQ("POLARIS_GEM",       platformToString(Platform::POLARIS_GEM));
+  EXPECT_STREQ("POLARIS_RZRXP",     platformToString(Platform::POLARIS_RZRXP));
+  EXPECT_STREQ("POLARIS_RANGERXP",  platformToString(Platform::POLARIS_RANGERXP));
+  EXPECT_STREQ("POLARIS_RZRR",      platformToString(Platform::POLARIS_RZRR));
+  EXPECT_STREQ("POLARIS_RANGERXD",  platformToString(Platform::POLARIS_RANGERXD));
+  EXPECT_STREQ("POLARIS_MRZRA",     platformToString(Platform::POLARIS_MRZRA));
+  EXPECT_STREQ("POLARIS_RANGERXPK", platformToString(Platform::POLARIS_RANGERXPK));
+  EXPECT_STREQ("POLARIS_MRZRD",     platformToString(Platform::POLARIS_MRZRD));
+  EXPECT_STREQ("POLARIS_SPORTSMAN", platformToString(Platform::POLARIS_SPORTSMAN));
+  EXPECT_STREQ("WAEV_GEM",          platformToString(Platform::WAEV_GEM));
   for (size_t i = 0xB0; i <= UINT8_MAX; i++) {
     EXPECT_STREQ("UNKNOWN", platformToString((Platform)i)) << "i = " << i;
   }

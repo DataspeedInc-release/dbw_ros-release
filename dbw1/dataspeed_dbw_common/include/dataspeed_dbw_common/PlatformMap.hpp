@@ -41,6 +41,12 @@
 // Standard libraries
 #include <vector>
 
+#if __GNUC__ > 11
+#define VEC_CONSTEXPR constexpr
+#else
+#define VEC_CONSTEXPR
+#endif
+
 namespace dataspeed_dbw_common {
 
 // FastMap
@@ -53,7 +59,7 @@ public:
   constexpr PlatformMap(const PlatformVersion& x) {
     put(x);
   }
-  constexpr PlatformMap(const std::vector<PlatformVersion>& vec) {
+  VEC_CONSTEXPR PlatformMap(const std::vector<PlatformVersion>& vec) {
     put(vec);
   };
   constexpr void put(const Platform& p, const Module& m, const ModuleVersion& v) {
@@ -65,7 +71,7 @@ public:
   constexpr void put(const PlatformVersion& x) {
     put(x.p, x.m, x.v);
   }
-  void put(const std::vector<PlatformVersion>& vec) {
+  VEC_CONSTEXPR void put(const std::vector<PlatformVersion>& vec) {
     for (const PlatformVersion& entry : vec) {
       put(entry);
     }
@@ -98,7 +104,7 @@ public:
    * @param[in] m the module to find
    * @return On success, a vector containing PlatformVersions found. On failure, an empty vector.
    */
-  const std::vector<PlatformVersion> find(const Module& m) const {
+  VEC_CONSTEXPR std::vector<PlatformVersion> find(const Module& m) const {
     if (m >= M_MODULE_MAX) {
       return std::vector<PlatformVersion>();
     }
@@ -116,7 +122,7 @@ private:
   friend class PlatformSubMap;
 };
 // Ensure the size of our "map" doesn't expand out of control
-static_assert(P_PLATFORM_MAX * M_MODULE_MAX * sizeof(ModuleVersion) < 16 * 1024);  // 16kb
+static_assert((size_t)P_PLATFORM_MAX * (size_t)M_MODULE_MAX * sizeof(ModuleVersion) < 16 * 1024);  // 16kb
 
 constexpr bool operator<(const PlatformVersion& x, const PlatformMap& map) {
   return x < map.get(x);
