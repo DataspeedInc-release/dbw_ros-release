@@ -105,71 +105,75 @@ static can_frame SocketCanFrameFromDbw(const T& msg) {
 
 // Latest firmware versions
 static const PlatformMap FIRMWARE_LATEST({
-  {PlatformVersion(Platform::FCA_RU,            Module::Gateway,  ModuleVersion(3,0,0))},
-  {PlatformVersion(Platform::FCA_RU,            Module::Brake,    ModuleVersion(3,0,0))},
-  {PlatformVersion(Platform::FCA_RU,            Module::Throttle, ModuleVersion(3,0,0))},
-  {PlatformVersion(Platform::FCA_RU,            Module::Shift,    ModuleVersion(3,0,0))},
-  {PlatformVersion(Platform::FCA_WK2,           Module::Gateway,  ModuleVersion(3,0,0))},
-  {PlatformVersion(Platform::FCA_WK2,           Module::Brake,    ModuleVersion(3,0,0))},
-  {PlatformVersion(Platform::FCA_WK2,           Module::Throttle, ModuleVersion(3,0,0))},
-  {PlatformVersion(Platform::FCA_WK2,           Module::Shift,    ModuleVersion(3,0,0))},
-  {PlatformVersion(Platform::FORD_CD4,          Module::Gateway,  ModuleVersion(4,0,0))},
-  {PlatformVersion(Platform::FORD_CD4,          Module::Brake,    ModuleVersion(4,0,0))},
-  {PlatformVersion(Platform::FORD_CD4,          Module::Throttle, ModuleVersion(4,0,0))},
-  {PlatformVersion(Platform::FORD_CD4,          Module::Shift,    ModuleVersion(4,0,0))},
-  {PlatformVersion(Platform::FORD_CD5,          Module::Gateway,  ModuleVersion(3,0,0))},
-  {PlatformVersion(Platform::FORD_CD5,          Module::Throttle, ModuleVersion(3,0,0))},
-  {PlatformVersion(Platform::FORD_CD5,          Module::BOO,      ModuleVersion(3,0,0))},
-  {PlatformVersion(Platform::FORD_GE1,          Module::Gateway,  ModuleVersion(3,0,0))},
-  {PlatformVersion(Platform::FORD_GE1,          Module::Throttle, ModuleVersion(3,0,0))},
-  {PlatformVersion(Platform::FORD_GE1,          Module::Shift,    ModuleVersion(3,0,0))},
-  {PlatformVersion(Platform::FORD_GE1,          Module::Monitor,  ModuleVersion(3,0,0))},
-  {PlatformVersion(Platform::FORD_GE1,          Module::ThrtlMon, ModuleVersion(3,0,0))},
-  {PlatformVersion(Platform::FORD_NGDV,         Module::Gateway,  ModuleVersion(2,0,0))},
-  {PlatformVersion(Platform::FORD_NGDV,         Module::Throttle, ModuleVersion(2,0,0))},
-  {PlatformVersion(Platform::FORD_NGDV,         Module::Shift,    ModuleVersion(2,0,0))},
-  {PlatformVersion(Platform::FORD_NGDV,         Module::BOO,      ModuleVersion(2,0,0))},
-  {PlatformVersion(Platform::FORD_P702,         Module::Gateway,  ModuleVersion(3,0,0))},
-  {PlatformVersion(Platform::FORD_P702,         Module::Throttle, ModuleVersion(3,0,0))},
-  {PlatformVersion(Platform::FORD_P702,         Module::Shift,    ModuleVersion(3,0,0))},
-  {PlatformVersion(Platform::FORD_P702R,        Module::Gateway,  ModuleVersion(2,0,0))},
-  {PlatformVersion(Platform::FORD_P702R,        Module::Throttle, ModuleVersion(2,0,0))},
-  {PlatformVersion(Platform::FORD_P702R,        Module::Shift,    ModuleVersion(2,0,0))},
-  {PlatformVersion(Platform::FORD_P708,         Module::Gateway,  ModuleVersion(1,0,0))},
-  {PlatformVersion(Platform::FORD_P708,         Module::Shift,    ModuleVersion(1,0,0))},
-  {PlatformVersion(Platform::FORD_P708,         Module::Steer,    ModuleVersion(1,0,0))},
-  {PlatformVersion(Platform::FORD_P708,         Module::Throttle, ModuleVersion(1,0,0))},
-  {PlatformVersion(Platform::FORD_P708,         Module::BOO,      ModuleVersion(1,0,0))},
-  {PlatformVersion(Platform::FORD_U6,           Module::Gateway,  ModuleVersion(3,0,0))},
-  {PlatformVersion(Platform::FORD_U6,           Module::Brake,    ModuleVersion(3,0,0))},
-  {PlatformVersion(Platform::FORD_U6,           Module::Throttle, ModuleVersion(3,0,0))},
-  {PlatformVersion(Platform::FORD_U6,           Module::Shift,    ModuleVersion(3,0,0))},
-  {PlatformVersion(Platform::FORD_U6,           Module::BOO,      ModuleVersion(3,0,0))},
-  {PlatformVersion(Platform::FORD_V3,           Module::Gateway,  ModuleVersion(2,0,0))},
-  {PlatformVersion(Platform::FORD_V3,           Module::Throttle, ModuleVersion(2,0,0))},
-  {PlatformVersion(Platform::FORD_V3,           Module::Shift,    ModuleVersion(2,0,0))},
-  {PlatformVersion(Platform::FORD_V3,           Module::BOO,      ModuleVersion(2,0,0))},
-  {PlatformVersion(Platform::GM_ISV,            Module::Gateway,  ModuleVersion(1,0,0))},
-  {PlatformVersion(Platform::GM_ISV,            Module::Steer,    ModuleVersion(1,0,0))},
-  {PlatformVersion(Platform::GM_ISV,            Module::Throttle, ModuleVersion(1,0,0))},
-  {PlatformVersion(Platform::RESERVED_30,       Module::Gateway,  ModuleVersion(0,1,1))},
-  {PlatformVersion(Platform::RESERVED_30,       Module::Throttle, ModuleVersion(0,1,1))},
-  {PlatformVersion(Platform::POLARIS_MRZRA,     Module::Gateway,  ModuleVersion(1,0,0))},
-  {PlatformVersion(Platform::POLARIS_MRZRA,     Module::Misc,     ModuleVersion(1,0,0))},
-  {PlatformVersion(Platform::POLARIS_MRZRA,     Module::Throttle, ModuleVersion(1,0,0))},
-  {PlatformVersion(Platform::POLARIS_RANGERXD,  Module::Gateway,  ModuleVersion(2,0,0))},
-  {PlatformVersion(Platform::POLARIS_RANGERXD,  Module::Throttle, ModuleVersion(2,0,0))},
-  {PlatformVersion(Platform::POLARIS_RANGERXP,  Module::Gateway,  ModuleVersion(2,0,0))},
-  {PlatformVersion(Platform::POLARIS_RANGERXP,  Module::Throttle, ModuleVersion(2,0,0))},
-  {PlatformVersion(Platform::POLARIS_RANGERXPK, Module::Gateway,  ModuleVersion(2,0,0))},
-  {PlatformVersion(Platform::POLARIS_RANGERXPK, Module::Throttle, ModuleVersion(2,0,0))},
-  {PlatformVersion(Platform::POLARIS_RZRR,      Module::Gateway,  ModuleVersion(2,0,0))},
-  {PlatformVersion(Platform::POLARIS_RZRR,      Module::Steer,    ModuleVersion(2,0,0))},
-  {PlatformVersion(Platform::POLARIS_RZRR,      Module::Throttle, ModuleVersion(2,0,0))},
-  {PlatformVersion(Platform::POLARIS_RZRXP,     Module::Gateway,  ModuleVersion(2,0,0))},
-  {PlatformVersion(Platform::POLARIS_RZRXP,     Module::Throttle, ModuleVersion(2,0,0))},
-  {PlatformVersion(Platform::WAEV_GEM,          Module::Gateway,  ModuleVersion(1,0,0))},
-  {PlatformVersion(Platform::WAEV_GEM,          Module::Throttle, ModuleVersion(1,0,0))},
+  {PlatformVersion(Platform::FCA_RU,            Module::Gateway,  ModuleVersion(3,0,4))},
+  {PlatformVersion(Platform::FCA_RU,            Module::Brake,    ModuleVersion(3,0,4))},
+  {PlatformVersion(Platform::FCA_RU,            Module::Throttle, ModuleVersion(3,0,4))},
+  {PlatformVersion(Platform::FCA_RU,            Module::Shift,    ModuleVersion(3,0,4))},
+  {PlatformVersion(Platform::FCA_WK2,           Module::Gateway,  ModuleVersion(3,0,4))},
+  {PlatformVersion(Platform::FCA_WK2,           Module::Brake,    ModuleVersion(3,0,4))},
+  {PlatformVersion(Platform::FCA_WK2,           Module::Throttle, ModuleVersion(3,0,4))},
+  {PlatformVersion(Platform::FCA_WK2,           Module::Shift,    ModuleVersion(3,0,4))},
+  {PlatformVersion(Platform::FORD_CD4,          Module::Gateway,  ModuleVersion(4,0,4))},
+  {PlatformVersion(Platform::FORD_CD4,          Module::Brake,    ModuleVersion(4,0,4))},
+  {PlatformVersion(Platform::FORD_CD4,          Module::Throttle, ModuleVersion(4,0,4))},
+  {PlatformVersion(Platform::FORD_CD4,          Module::Shift,    ModuleVersion(4,0,4))},
+  {PlatformVersion(Platform::FORD_CD5,          Module::Gateway,  ModuleVersion(3,0,4))},
+  {PlatformVersion(Platform::FORD_CD5,          Module::Throttle, ModuleVersion(3,0,4))},
+  {PlatformVersion(Platform::FORD_CD5,          Module::BOO,      ModuleVersion(3,0,4))},
+  {PlatformVersion(Platform::FORD_GE1,          Module::Gateway,  ModuleVersion(3,0,5))},
+  {PlatformVersion(Platform::FORD_GE1,          Module::Throttle, ModuleVersion(3,0,5))},
+  {PlatformVersion(Platform::FORD_GE1,          Module::Shift,    ModuleVersion(3,0,5))},
+  {PlatformVersion(Platform::FORD_GE1,          Module::Monitor,  ModuleVersion(3,0,5))},
+  {PlatformVersion(Platform::FORD_GE1,          Module::ThrtlMon, ModuleVersion(3,0,5))},
+  {PlatformVersion(Platform::FORD_NGDV,         Module::Gateway,  ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::FORD_NGDV,         Module::Throttle, ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::FORD_NGDV,         Module::Shift,    ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::FORD_NGDV,         Module::BOO,      ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::FORD_P702,         Module::Gateway,  ModuleVersion(3,0,4))},
+  {PlatformVersion(Platform::FORD_P702,         Module::Throttle, ModuleVersion(3,0,4))},
+  {PlatformVersion(Platform::FORD_P702,         Module::Shift,    ModuleVersion(3,0,4))},
+  {PlatformVersion(Platform::FORD_P702R,        Module::Gateway,  ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::FORD_P702R,        Module::Throttle, ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::FORD_P702R,        Module::Shift,    ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::FORD_P708,         Module::Gateway,  ModuleVersion(1,0,4))},
+  {PlatformVersion(Platform::FORD_P708,         Module::Shift,    ModuleVersion(1,0,4))},
+  {PlatformVersion(Platform::FORD_P708,         Module::Steer,    ModuleVersion(1,0,4))},
+  {PlatformVersion(Platform::FORD_P708,         Module::Throttle, ModuleVersion(1,0,4))},
+  {PlatformVersion(Platform::FORD_P708,         Module::BOO,      ModuleVersion(1,0,4))},
+  {PlatformVersion(Platform::FORD_U6,           Module::Gateway,  ModuleVersion(3,0,4))},
+  {PlatformVersion(Platform::FORD_U6,           Module::Brake,    ModuleVersion(3,0,4))},
+  {PlatformVersion(Platform::FORD_U6,           Module::Throttle, ModuleVersion(3,0,4))},
+  {PlatformVersion(Platform::FORD_U6,           Module::Shift,    ModuleVersion(3,0,4))},
+  {PlatformVersion(Platform::FORD_U6,           Module::BOO,      ModuleVersion(3,0,4))},
+  {PlatformVersion(Platform::FORD_V3,           Module::Gateway,  ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::FORD_V3,           Module::Throttle, ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::FORD_V3,           Module::Shift,    ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::FORD_V3,           Module::BOO,      ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::GM_ISV,            Module::Gateway,  ModuleVersion(1,0,4))},
+  {PlatformVersion(Platform::GM_ISV,            Module::Steer,    ModuleVersion(1,0,4))},
+  {PlatformVersion(Platform::GM_ISV,            Module::Throttle, ModuleVersion(1,0,4))},
+  {PlatformVersion(Platform::RESERVED_30,       Module::Gateway,  ModuleVersion(0,2,1))},
+  {PlatformVersion(Platform::RESERVED_30,       Module::Throttle, ModuleVersion(0,2,1))},
+  {PlatformVersion(Platform::POLARIS_MRZRA,     Module::Gateway,  ModuleVersion(1,0,4))},
+  {PlatformVersion(Platform::POLARIS_MRZRA,     Module::Misc,     ModuleVersion(1,0,4))},
+  {PlatformVersion(Platform::POLARIS_MRZRA,     Module::Throttle, ModuleVersion(1,0,4))},
+  {PlatformVersion(Platform::POLARIS_MRZRD,     Module::Gateway,  ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::POLARIS_MRZRD,     Module::Misc,     ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::POLARIS_MRZRD,     Module::Throttle, ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::POLARIS_RANGERXD,  Module::Gateway,  ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::POLARIS_RANGERXD,  Module::Throttle, ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::POLARIS_RANGERXP,  Module::Gateway,  ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::POLARIS_RANGERXP,  Module::Throttle, ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::POLARIS_RANGERXPK, Module::Gateway,  ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::POLARIS_RANGERXPK, Module::Throttle, ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::POLARIS_RZRR,      Module::Gateway,  ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::POLARIS_RZRR,      Module::Steer,    ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::POLARIS_RZRR,      Module::Throttle, ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::POLARIS_RZRXP,     Module::Gateway,  ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::POLARIS_RZRXP,     Module::Throttle, ModuleVersion(2,0,4))},
+  {PlatformVersion(Platform::POLARIS_SPORTSMAN, Module::Gateway,  ModuleVersion(0,0,5))},
+  {PlatformVersion(Platform::WAEV_GEM,          Module::Gateway,  ModuleVersion(1,0,4))},
+  {PlatformVersion(Platform::WAEV_GEM,          Module::Throttle, ModuleVersion(1,0,4))},
 });
 
 using std::placeholders::_1;
@@ -187,6 +191,10 @@ DbwNode::DbwNode(const rclcpp::NodeOptions &options)
 
   // Frame ID
   frame_id_ = declare_parameter<std::string>("frame_id", frame_id_);
+
+  // System sync implementation (when not implemented in DBW with SystemSyncMode=None)
+  system_faults_ = declare_parameter<bool>("system_faults", system_faults_);
+  system_overrides_ = declare_parameter<bool>("system_overrides", system_overrides_);
 
   // Use system enable/disable buttons
   buttons_ = declare_parameter<bool>("buttons", buttons_);
@@ -224,6 +232,9 @@ DbwNode::DbwNode(const rclcpp::NodeOptions &options)
   pub_propulsion_info_ = create_publisher<ds_dbw_msgs::msg::PropulsionInfo>("propulsion/info", 2);
   pub_steer_info_ = create_publisher<ds_dbw_msgs::msg::SteeringInfo>("steering/info", 2);
   pub_steer_torque_out_ = create_publisher<ds_dbw_msgs::msg::SteeringTorqueOut>("steering/torque_out", 2);
+  pub_steer_ford_lmc2_ = create_publisher<ds_dbw_msgs::msg::SteerFordLmc2>("steering/ford/lmc2/oem", 2);
+  pub_steer_ford_lad1_ = create_publisher<ds_dbw_msgs::msg::SteerFordLad1>("steering/ford/lad1/oem", 2);
+  pub_steer_ford_lad3_ = create_publisher<ds_dbw_msgs::msg::SteerFordLad3>("steering/ford/lad3", 2);
   pub_steer_offset_ = create_publisher<ds_dbw_msgs::msg::SteeringOffset>("steering/offset", 2);
   pub_thrtl_offset_ = create_publisher<ds_dbw_msgs::msg::ThrottleOffset>("throttle/offset", 2);
   pub_brake_dual_ = create_publisher<ds_dbw_msgs::msg::BrakeDual>("brake/dual", 2);
@@ -262,7 +273,10 @@ DbwNode::DbwNode(const rclcpp::NodeOptions &options)
   }
   sub_enable_ = create_subscription<std_msgs::msg::Empty>("enable", 10, std::bind(&DbwNode::recvEnable, this, _1));
   sub_disable_ = create_subscription<std_msgs::msg::Empty>("disable", 10, std::bind(&DbwNode::recvDisable, this, _1));
+  sub_system_ = create_subscription<ds_dbw_msgs::msg::SystemCmd>("system/cmd", 1, std::bind(&DbwNode::recvSystemCmd, this, _1));
   sub_steer_ = create_subscription<ds_dbw_msgs::msg::SteeringCmd>("steering/cmd", 1, std::bind(&DbwNode::recvSteeringCmd, this, _1));
+  sub_steer_ford_lmc2_ = create_subscription<ds_dbw_msgs::msg::SteerFordLmc2>("steering/ford/lmc2/cmd", 1, std::bind(&DbwNode::recvSteerFordLmc2Cmd, this, _1));
+  sub_steer_ford_lad1_ = create_subscription<ds_dbw_msgs::msg::SteerFordLad1>("steering/ford/lad1/cmd", 1, std::bind(&DbwNode::recvSteerFordLad1Cmd, this, _1));
   sub_brake_ = create_subscription<ds_dbw_msgs::msg::BrakeCmd>("brake/cmd", 1, std::bind(&DbwNode::recvBrakeCmd, this, _1));
   sub_thrtl_ = create_subscription<ds_dbw_msgs::msg::ThrottleCmd>("throttle/cmd", 1, std::bind(&DbwNode::recvThrottleCmd, this, _1));
   sub_gear_ = create_subscription<ds_dbw_msgs::msg::GearCmd>("gear/cmd", 1, std::bind(&DbwNode::recvGearCmd, this, _1));
@@ -279,8 +293,8 @@ DbwNode::DbwNode(const rclcpp::NodeOptions &options)
   // Setup SocketCAN
   if (socketcan_internal_) {
     socketcan_dev_ = declare_parameter<std::string>("socketcan_dev", socketcan_dev_);
+    can_socket_.setReceiveCallback(std::bind(&DbwNode::recvSocketCAN, this, std::placeholders::_1));
     if (can_socket_.init(socketcan_dev_)) {
-      can_socket_.setReceiveCallback(std::bind(&DbwNode::recvSocketCAN, this, std::placeholders::_1));
       can_socket_.startReceiving();
     } else {
       RCLCPP_ERROR(get_logger(), "Failed to initialize CAN socket on device %s", socketcan_dev_.c_str());
@@ -289,6 +303,7 @@ DbwNode::DbwNode(const rclcpp::NodeOptions &options)
 
   // Setup Timer
   timer_ = create_wall_timer(std::chrono::milliseconds(50), std::bind(&DbwNode::timerCallback, this));
+  socketcan_timer_ = create_wall_timer(std::chrono::milliseconds(CanSocket::DEVICE_RECONNECT_MS), std::bind(&DbwNode::socketcanTimerCallback, this));
 }
 
 template <typename T>
@@ -301,38 +316,95 @@ void DbwNode::publishCAN(const T &msg) {
   }
 }
 
-void DbwNode::recvEnable(const std_msgs::msg::Empty::ConstSharedPtr) {
+void DbwNode::recvSystemCmdEnum(const MsgSystemCmd::Cmd cmd) {
+  using Cmd = MsgSystemCmd::Cmd;
   auto stamp = ros_clock_.now();
   if (modeSyncNone(stamp)) {
-    enableSystem();
+    switch (cmd) {
+      default:
+        RCLCPP_WARN(get_logger(), "Unknown system command: %u", (unsigned)cmd);
+        [[fallthrough]];
+      case Cmd::None:
+        break;
+      case Cmd::Enable:
+        enableSystem();
+        break;
+      case Cmd::Disable:
+        disableSystem();
+        break;
+      case Cmd::DynamicPartial:
+      case Cmd::DynamicAllOrNone:
+        break;
+    }
   } else {
-    // Queue clear for steer/brake/throttle, followed by system enable
-    msg_steer_cmd_clear_ = msg_steer_rpt_1_.valid(stamp) && msg_steer_rpt_1_.msg().override_latched;
-    msg_brake_cmd_clear_ = msg_brake_rpt_1_.valid(stamp) && msg_brake_rpt_1_.msg().override_latched;
-    msg_thrtl_cmd_clear_ = msg_thrtl_rpt_1_.valid(stamp) && msg_thrtl_rpt_1_.msg().override_latched;
-    msg_ulc_cmd_clear_ = msg_ulc_rpt_.valid(stamp) && msg_ulc_rpt_.msg().override_latched;
-    msg_system_cmd_enable_ = true;
+    // Clear overrides and queue future enable
+    switch (cmd) {
+      case Cmd::Enable:
+        // Queue clear for steer/brake/throttle, followed by system enable
+        msg_steer_cmd_clear_ = msg_steer_rpt_1_.valid(stamp) && msg_steer_rpt_1_.msg().override_latched;
+        msg_brake_cmd_clear_ = msg_brake_rpt_1_.valid(stamp) && msg_brake_rpt_1_.msg().override_latched;
+        msg_thrtl_cmd_clear_ = msg_thrtl_rpt_1_.valid(stamp) && msg_thrtl_rpt_1_.msg().override_latched;
+        msg_ulc_cmd_clear_ = msg_ulc_rpt_.valid(stamp) && msg_ulc_rpt_.msg().override_latched;
+        // Queue system enable command if not ready to enable
+        if ((!msg_steer_cmd_clear_ || !msg_steer_rpt_1_.valid(stamp) || msg_steer_rpt_1_.msg().timeout)
+         && (!msg_brake_cmd_clear_ || !msg_brake_rpt_1_.valid(stamp) || msg_brake_rpt_1_.msg().timeout || !msg_ulc_cmd_clear_)
+         && (!msg_thrtl_cmd_clear_ || !msg_thrtl_rpt_1_.valid(stamp) || msg_thrtl_rpt_1_.msg().timeout || !msg_ulc_cmd_clear_)) {
+          msg_system_cmd_enable_ = false;
+        } else {
+          msg_system_cmd_enable_ = true; // Queue for later transmission
+        }
+        break;
+      case Cmd::Disable:
+        // Reset queued clear/enable requests
+        msg_steer_cmd_clear_ = false;
+        msg_brake_cmd_clear_ = false;
+        msg_thrtl_cmd_clear_ = false;
+        msg_ulc_cmd_clear_ = false;
+        msg_system_cmd_enable_ = false;
+        break;
+      case Cmd::None:
+      case Cmd::DynamicPartial:
+      case Cmd::DynamicAllOrNone:
+      default:
+        break;
+    }
+    // Forward command
+    switch (cmd) {
+      default:
+        RCLCPP_WARN(get_logger(), "Unknown system command: %u", (unsigned)cmd);
+        [[fallthrough]];
+      case Cmd::None:
+      case Cmd::Enable:
+      case Cmd::Disable:
+      case Cmd::DynamicPartial:
+      case Cmd::DynamicAllOrNone:
+        msg_system_cmd_.cmd = cmd;
+        msg_system_cmd_.rc++;
+        msg_system_cmd_.setCrc();
+        publishCAN(msg_system_cmd_);
+        break;
+    }
+  }
+  if (cmd == Cmd::DynamicPartial && !modeSyncDynamic(stamp)) {
+    RCLCPP_WARN(get_logger(), "System command DynamicPartial when system sync mode is %s (not dynamic)", strSyncMode(stamp));
+  }
+  if (cmd == Cmd::DynamicAllOrNone && !modeSyncDynamic(stamp)) {
+    RCLCPP_WARN(get_logger(), "System command DynamicAllOrNone when system sync mode is %s (not dynamic)", strSyncMode(stamp));
   }
 }
-
+void DbwNode::recvSystemCmd(const ds_dbw_msgs::msg::SystemCmd::ConstSharedPtr msg) {
+  static_assert(ds_dbw_msgs::msg::SystemCmd::CMD_NONE                == (uint8_t)MsgSystemCmd::Cmd::None);
+  static_assert(ds_dbw_msgs::msg::SystemCmd::CMD_ENABLE              == (uint8_t)MsgSystemCmd::Cmd::Enable);
+  static_assert(ds_dbw_msgs::msg::SystemCmd::CMD_DISABLE             == (uint8_t)MsgSystemCmd::Cmd::Disable);
+  static_assert(ds_dbw_msgs::msg::SystemCmd::CMD_DYNAMIC_PARTIAL     == (uint8_t)MsgSystemCmd::Cmd::DynamicPartial);
+  static_assert(ds_dbw_msgs::msg::SystemCmd::CMD_DYNAMIC_ALL_OR_NONE == (uint8_t)MsgSystemCmd::Cmd::DynamicAllOrNone);
+  recvSystemCmdEnum((MsgSystemCmd::Cmd)msg->cmd);
+}
+void DbwNode::recvEnable(const std_msgs::msg::Empty::ConstSharedPtr) {
+  recvSystemCmdEnum(MsgSystemCmd::Cmd::Enable);
+}
 void DbwNode::recvDisable(const std_msgs::msg::Empty::ConstSharedPtr) {
-  auto stamp = ros_clock_.now();
-  if (modeSyncNone(stamp)) {
-    disableSystem();
-  } else {
-    // Reset queued clear/enable requests
-    msg_steer_cmd_clear_ = false;
-    msg_brake_cmd_clear_ = false;
-    msg_thrtl_cmd_clear_ = false;
-    msg_ulc_cmd_clear_ = false;
-    msg_system_cmd_enable_ = false;
-
-    // Request system disable
-    msg_system_cmd_.cmd = MsgSystemCmd::Cmd::Disable;
-    msg_system_cmd_.rc++;
-    msg_system_cmd_.setCrc();
-    publishCAN(msg_system_cmd_);
-  }
+  recvSystemCmdEnum(MsgSystemCmd::Cmd::Disable);
 }
 
 void DbwNode::recvSocketCAN(const can_frame& frame) {
@@ -360,6 +432,7 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
         }
         if (msg_can->dlc == sizeof(MsgSteerReport1)) {
           auto &recv = msg_steer_rpt_1_;
+          bool fault_prev = recv.valid(stamp) && recv.msg().fault;
           bool received;
           if (msg_can->id == MsgSteerReport1Legacy::ID) {
             using MsgL = MsgSteerReport1Legacy;
@@ -367,7 +440,6 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
           } else {
             received = recv.receive(*(MsgSteerReport1*)msg_can->data.data(), stamp);
           }
-          bool fault_prev = recv.valid(stamp) && recv.msg().fault;
           if (received) {
             const auto &msg = recv.msg();
             warnBadCrcRc(msg.bad_crc, msg.bad_rc, "Steer");
@@ -399,6 +471,7 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
             if (msg_steer_rpt_2_.valid(stamp)) {
               const auto &msg2 = msg_steer_rpt_2_.msg();
               out.degraded = msg2.degraded;
+              out.usb_connected = msg2.usb_connected;
               out.hardware_disable = msg2.hardware_disable;
               out.actuator_temp = msg2.actuatorTempDegC();
               out.limit_rate = msg2.getLimitRateDegS();
@@ -504,6 +577,7 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
             if (msg_brake_rpt_2_.valid(stamp)) {
               const auto &msg2 = msg_brake_rpt_2_.msg();
               out.degraded = msg2.degraded;
+              out.usb_connected = msg2.usb_connected;
               out.hardware_disable = msg2.hardware_disable;
               out.actuator_temp = msg2.actuatorTempDegC();
               using Mode = MsgBrakeReport2::BrkAvlMode;
@@ -579,6 +653,7 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
                 msg.getPercent(out.percent_input, out.percent_cmd, out.percent_output);
                 break;
               case MsgThrtlReport1::CmdType::None:
+              case MsgThrtlReport1::CmdType::Calibrate:
                 out.percent_input  = NAN;
                 out.percent_cmd    = NAN;
                 out.percent_output = NAN;
@@ -600,7 +675,9 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
             if (msg_thrtl_rpt_2_.valid(stamp)) {
               const auto &msg2 = msg_thrtl_rpt_2_.msg();
               out.degraded = msg2.degraded;
+              out.usb_connected = msg2.usb_connected;
               out.hardware_disable = msg2.hardware_disable;
+              out.ready_to_calibrate = msg2.ready_to_calibrate;
               out.limit_value = msg2.getLimitValuePc();
               out.cmd_src.value = (uint8_t)msg2.cmd_src;
             } else {
@@ -660,6 +737,7 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
             out.cmd_manual.value = (uint8_t)msg.cmd_manual;
             out.reject_new = msg.reject_new;
             out.power_latched = msg.power_latched;
+            out.shift_in_progress = msg.shift_in_progress;
             out.external_control = msg.external_control;
             out.ready = msg.ready;
             out.override_active = msg.override_active;
@@ -669,10 +747,12 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
             if (msg_gear_rpt_2_.valid(stamp)) {
               const auto &msg2 = msg_gear_rpt_2_.msg();
               out.degraded = msg2.degraded;
+              out.usb_connected = msg2.usb_connected;
               out.actuator_temp = msg2.actuatorTempDegC();
               out.support_cmd_manual = msg2.support_cmd_manual;
               out.ready_to_calibrate = msg2.ready_to_calibrate;
               out.req_brake_cal = msg2.req_brake_cal;
+              out.req_brake_release = msg2.req_brake_release;
               out.cmd_src.value = (uint8_t)msg2.cmd_src;
             } else {
               out.actuator_temp = NAN;
@@ -723,6 +803,7 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
             out.shutoff = msg.shutoff;
             out.shutoff_on_motion = msg.shutoff_on_motion;
             out.stationary = msg.stationary;
+            out.usb_connected = msg.usb_connected;
             out.fault_test =   (uint8_t)msg.fault_test;
             out.fault_system = (uint8_t)msg.fault_system;
             out.fault_steer =  (uint8_t)msg.fault_steer;
@@ -764,23 +845,27 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
             }
             if (msg_monitor_rpt_3_.valid(stamp)) {
               const auto &msg3 = msg_monitor_rpt_3_.msg();
-              out.fault_thrtl_feedback = (uint8_t)msg3.fault_thrtl_feedback;
-              out.fault_thrtl_input =    (uint8_t)msg3.fault_thrtl_input;
-              out.fault_thrtl_param =    (uint8_t)msg3.fault_thrtl_param;
-              out.fault_thrtl_limit =    (uint8_t)msg3.fault_thrtl_limit;
-              out.fault_thrtl_override = (uint8_t)msg3.fault_thrtl_override;
-              out.fault_thrtl_cmd =      (uint8_t)msg3.fault_thrtl_cmd;
-              out.fault_thrtl_cmd_ulc =  (uint8_t)msg3.fault_thrtl_cmd_ulc;
-              out.fault_thrtl_cmd_en =   (uint8_t)msg3.fault_thrtl_cmd_en;
-              out.fault_thrtl_cmd_sys =  (uint8_t)msg3.fault_thrtl_cmd_sys;
-              out.fault_thrtl_cmd_ovr =  (uint8_t)msg3.fault_thrtl_cmd_ovr;
-              out.fault_gear_feedback =  (uint8_t)msg3.fault_gear_feedback;
-              out.fault_gear_input =     (uint8_t)msg3.fault_gear_input;
-              out.fault_gear_param =     (uint8_t)msg3.fault_gear_param;
-              out.fault_gear_override =  (uint8_t)msg3.fault_gear_override;
-              out.fault_gear_cmd =       (uint8_t)msg3.fault_gear_cmd;
-              out.fault_gear_cmd_ulc =   (uint8_t)msg3.fault_gear_cmd_ulc;
-              out.fault_system_param =   (uint8_t)msg3.fault_system_param;
+              out.fault_thrtl_feedback =  (uint8_t)msg3.fault_thrtl_feedback;
+              out.fault_thrtl_input =     (uint8_t)msg3.fault_thrtl_input;
+              out.fault_thrtl_param =     (uint8_t)msg3.fault_thrtl_param;
+              out.fault_thrtl_limit =     (uint8_t)msg3.fault_thrtl_limit;
+              out.fault_thrtl_override =  (uint8_t)msg3.fault_thrtl_override;
+              out.fault_thrtl_cmd =       (uint8_t)msg3.fault_thrtl_cmd;
+              out.fault_thrtl_cmd_ulc =   (uint8_t)msg3.fault_thrtl_cmd_ulc;
+              out.fault_thrtl_cmd_en =    (uint8_t)msg3.fault_thrtl_cmd_en;
+              out.fault_thrtl_cmd_sys =   (uint8_t)msg3.fault_thrtl_cmd_sys;
+              out.fault_thrtl_cmd_ovr =   (uint8_t)msg3.fault_thrtl_cmd_ovr;
+              out.fault_gear_feedback =   (uint8_t)msg3.fault_gear_feedback;
+              out.fault_gear_input =      (uint8_t)msg3.fault_gear_input;
+              out.fault_gear_param =      (uint8_t)msg3.fault_gear_param;
+              out.fault_gear_override =   (uint8_t)msg3.fault_gear_override;
+              out.fault_gear_cmd =        (uint8_t)msg3.fault_gear_cmd;
+              out.fault_gear_cmd_ulc =    (uint8_t)msg3.fault_gear_cmd_ulc;
+              out.fault_system_usb =      (uint8_t)msg3.fault_system_usb;
+              out.fault_system_mode =     (uint8_t)msg3.fault_system_mode;
+              out.fault_system_config =   (uint8_t)msg3.fault_system_config;
+              out.fault_system_firmware = (uint8_t)msg3.fault_system_firmware;
+              out.fault_system_param =    (uint8_t)msg3.fault_system_param;
             }
             pub_monitor_rpt_->publish(out);
             if (monitor_prints_) {
@@ -875,6 +960,10 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
               if (msg.fault_gear_override == MonitorFault) { RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 10e3, "Monitor fault: Gear override calculation mismatch with DBW"); }
               if (msg.fault_gear_cmd == MonitorFault) { RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 10e3, "Monitor fault: Gear actuator command mismatch with OEM and DBW"); }
               if (msg.fault_gear_cmd_ulc == MonitorFault) { RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 10e3, "Monitor fault: Gear command generated by ULC command without matching ULC command"); }
+              if (msg.fault_system_usb == MonitorFault) { RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 10e3, "Monitor fault: Steer, brake, or throttle actuator command with USB connected"); }
+              if (msg.fault_system_mode == MonitorFault) { RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 10e3, "Monitor fault: System dynamic mode mismatch with DBW"); }
+              if (msg.fault_system_config == MonitorFault) { RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 10e3, "Monitor fault: System parameter configuration cross-check failed"); }
+              if (msg.fault_system_firmware == MonitorFault) { RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 10e3, "Monitor fault: System firmware check failed"); }
               if (msg.fault_system_param == MonitorFault) { RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 10e3, "Monitor fault: System parameter mismatch with DBW"); }
             }
           } else if (!recv.validCrc()) {
@@ -935,6 +1024,8 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
         if (msg_can->dlc == sizeof(MsgSystemReport)) {
           auto &recv = msg_system_rpt_;
           auto system_sync_mode_prev = recv.msg().system_sync_mode;
+          auto dynamic_mode_prev = recv.msg().dynamic_mode;
+          auto reason_disengage_prev = recv.msg().reason_disengage;
           if (recv.receive(*(MsgSystemReport*)msg_can->data.data(), stamp)) {
             const auto &msg = recv.msg();
             warnBadCrcRc(msg.bad_crc, msg.bad_rc, "System");
@@ -943,6 +1034,7 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
             out.inhibit = msg.inhibit;
             out.validate_cmd_crc_rc = msg.validate_cmd_crc_rc;
             out.system_sync_mode.value = (uint8_t)msg.system_sync_mode;
+            out.dynamic_mode.value = (uint8_t)msg.dynamic_mode;
             out.state.value = (uint8_t)msg.state;
             out.reason_disengage = (uint8_t)msg.reason_disengage;
             out.reason_not_ready = (uint8_t)msg.reason_not_ready;
@@ -958,9 +1050,9 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
             out.bad_crc = msg.bad_crc;
             out.bad_rc = msg.bad_rc;
             pub_system_rpt_->publish(out);
-            if (system_sync_mode_prev != msg.system_sync_mode || !system_sync_mode_printed_) {
+            if (system_sync_mode_prev != msg.system_sync_mode || dynamic_mode_prev != msg.dynamic_mode || !system_sync_mode_printed_) {
               system_sync_mode_printed_ = true;
-              RCLCPP_INFO(get_logger(), "DBW system sync mode: %s", systemSyncModeToString(msg.system_sync_mode));
+              RCLCPP_INFO(get_logger(), "DBW system sync mode: %s", MsgSystemReport::systemSyncModeToString(msg.system_sync_mode, msg.dynamic_mode));
             }
             if (!modeSyncNone(stamp)) {
               if (publishDbwEnabled()) {
@@ -968,6 +1060,18 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
                   RCLCPP_INFO(get_logger(), "DBW system enabled");
                 } else {
                   RCLCPP_WARN(get_logger(), "DBW system disabled with reason: %s", out.reason_disengage_str.c_str());
+                }
+              } else if (msg.reason_disengage != reason_disengage_prev) {
+                const auto reason = msg.reason_disengage;
+                const auto prev = reason_disengage_prev;
+                using Reason = MsgSystemReport::ReasonDisengage;
+                if ((prev == Reason::SteerRptDisengage && reason == Reason::SteerRptHwDisable)
+                 || (prev == Reason::SteerRptDisengage && reason == Reason::SteerRptUsbConnected)
+                 || (prev == Reason::BrakeRptDisengage && reason == Reason::BrakeRptHwDisable)
+                 || (prev == Reason::BrakeRptDisengage && reason == Reason::BrakeRptUsbConnected)
+                 || (prev == Reason::ThrtlRptDisengage && reason == Reason::ThrtlRptHwDisable)
+                 || (prev == Reason::ThrtlRptDisengage && reason == Reason::ThrtlRptUsbConnected)) {
+                  RCLCPP_WARN(get_logger(), "DBW system disabled with reason: %s (updated)", out.reason_disengage_str.c_str());
                 }
               }
               if (msg.btn_enable) {
@@ -1267,6 +1371,20 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
         }
         break;
 
+      case MsgSteerAngleSensor::ID:
+        if (msg_can->dlc == sizeof(MsgSteerAngleSensor)) {
+          auto &recv = msg_steer_angle_sensor_;
+          if (recv.receive(*(MsgSteerAngleSensor*)msg_can->data.data(), stamp)) {
+          } else if (!recv.validCrc()) {
+            RCLCPP_WARN(get_logger(), "Ignoring steer angle sensor with invalid CRC");
+          } else if (!recv.validRc()) {
+            RCLCPP_WARN(get_logger(), "Ignoring steer angle sensor with repeated rolling counter value");
+          }
+        } else {
+          RCLCPP_WARN(get_logger(), "Ignoring steer angle sensor with invalid size of %u", msg_can->dlc);
+        }
+        break;
+
       case MsgSteerOffset::ID:
       case MsgSteerOffsetLegacy::ID:
         if (legacy_steer_offset_ != LegacyType::Modern && msg_can->id == MsgSteerOffset::ID) {
@@ -1294,6 +1412,11 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
             out.steering_wheel_angle_raw = msg.angleRawDeg();
             out.steering_wheel_angle_offset = msg.angleOffsetDeg();
             out.offset_type = (uint8_t)msg.offset_type;
+            if (msg_steer_angle_sensor_.valid(stamp)) {
+              out.steering_wheel_angle_error = msg_steer_angle_sensor_.msg().angleErrorDeg();
+            } else {
+              out.steering_wheel_angle_error = NAN;
+            }
             pub_steer_offset_->publish(out);
           } else if (!recv.validCrc()) {
             RCLCPP_WARN(get_logger(), "Ignoring steer offset with invalid CRC");
@@ -1302,6 +1425,65 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
           }
         } else {
           RCLCPP_WARN(get_logger(), "Ignoring steer offset with invalid size of %u", msg_can->dlc);
+        }
+        break;
+
+      case MsgSteerFordLmc2Oem::ID:
+        if (msg_can->dlc == sizeof(MsgSteerFordLmc2Oem)) {
+          auto &recv = msg_steer_ford_lmc2_oem_;
+          recv.receive(*(MsgSteerFordLmc2Oem*)msg_can->data.data(), stamp);
+          const auto &msg = recv.msg();
+          ds_dbw_msgs::msg::SteerFordLmc2 out;
+          out.header.stamp = msg_can->header.stamp;
+          out.ramp_request = (uint8_t)msg.ramp_request;
+          out.precision_request = (uint8_t)msg.precision_request;
+          out.control_request = (uint8_t)msg.control_request;
+          out.hands_off_confirm_request = msg.hands_off_cnfm_request;
+          out.curvature = msg.curvature();
+          out.path_angle = msg.pathAngleRad();
+          out.path_offset = msg.pathOffsetM();
+          out.curvature_rate = msg.curvatureRateM2();
+          pub_steer_ford_lmc2_->publish(out);
+        } else {
+          RCLCPP_WARN(get_logger(), "Ignoring steer Ford LateralMotionControl2 message out with invalid size of %u", msg_can->dlc);
+        }
+        break;
+      case MsgSteerFordLad1Oem::ID:
+        if (msg_can->dlc == sizeof(MsgSteerFordLad1Oem)) {
+          auto &recv = msg_steer_ford_lad1_oem_;
+          recv.receive(*(MsgSteerFordLad1Oem*)msg_can->data.data(), stamp);
+          const auto &msg = recv.msg();
+          ds_dbw_msgs::msg::SteerFordLad1 out;
+          out.header.stamp = msg_can->header.stamp;
+          out.ldw_intensity = (uint8_t)msg.ldw_intensity;
+          out.ldw_status = (uint8_t)msg.ldw_status;
+          out.lka_status = (uint8_t)msg.lka_status;
+          out.lka_ramp = (uint8_t)msg.lka_ramp;
+          out.curvature = msg.curvature();
+          out.reference_angle = msg.refAngleMRad();
+          pub_steer_ford_lad1_->publish(out);
+        } else {
+          RCLCPP_WARN(get_logger(), "Ignoring steer Ford LaneAssistData1 message out with invalid size of %u", msg_can->dlc);
+        }
+        break;
+      case MsgSteerFordLad3::ID:
+        if (msg_can->dlc == sizeof(MsgSteerFordLad3)) {
+          auto &recv = msg_steer_ford_lad3_;
+          recv.receive(*(MsgSteerFordLad3*)msg_can->data.data(), stamp);
+          const auto &msg = recv.msg();
+          ds_dbw_msgs::msg::SteerFordLad3 out;
+          out.header.stamp = msg_can->header.stamp;
+          out.hands_on_confidence = (uint8_t)msg.hands_on_confidence;
+          out.ldw_available = msg.ldw_available;
+          out.lka_available = msg.lka_available;
+          out.deny = msg.deny;
+          out.hands_off = msg.hands_off;
+          out.control_status = (uint8_t)msg.control_status;
+          out.control_limit_status = (uint8_t)msg.control_limit_status;
+          out.control_capability_status = (uint8_t)msg.control_capability_status;
+          pub_steer_ford_lad3_->publish(out);
+        } else {
+          RCLCPP_WARN(get_logger(), "Ignoring steer Ford LaneAssistData3 message out with invalid size of %u", msg_can->dlc);
         }
         break;
 
@@ -1438,17 +1620,42 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
         }
         break;
 
-      case MsgWheelSpeed::ID:
-        if (msg_can->dlc == sizeof(MsgWheelSpeed)) {
-          auto &recv = msg_wheel_speed_;
-          recv.receive(*(MsgWheelSpeed*)msg_can->data.data(), stamp);
+      case MsgWheelSpeedRad::ID:
+        if (msg_can->dlc == sizeof(MsgWheelSpeedRad)) {
+          auto &recv = msg_wheel_speed_rad_;
+          recv.receive(*(MsgWheelSpeedRad*)msg_can->data.data(), stamp);
           const auto &msg = recv.msg();
           ds_dbw_msgs::msg::WheelSpeeds out;
           out.header.stamp = msg_can->header.stamp;
-          out.front_left  = msg.frontLeftRadS();
-          out.front_right = msg.frontRightRadS();
-          out.rear_left   = msg.rearLeftRadS();
-          out.rear_right  = msg.rearRightRadS();
+          out.front_left_rad_s  = msg.frontLeftRadS();
+          out.front_right_rad_s = msg.frontRightRadS();
+          out.rear_left_rad_s   = msg.rearLeftRadS();
+          out.rear_right_rad_s  = msg.rearRightRadS();
+          out.front_left_m_s  = NAN;
+          out.front_right_m_s = NAN;
+          out.rear_left_m_s   = NAN;
+          out.rear_right_m_s  = NAN;
+          pub_wheel_speeds_->publish(out);
+        } else {
+          RCLCPP_WARN(get_logger(), "Ignoring wheel speed report with invalid size of %u", msg_can->dlc);
+        }
+        break;
+
+      case MsgWheelSpeedKph::ID:
+        if (msg_can->dlc == sizeof(MsgWheelSpeedKph)) {
+          auto &recv = msg_wheel_speed_kph_;
+          recv.receive(*(MsgWheelSpeedKph*)msg_can->data.data(), stamp);
+          const auto &msg = recv.msg();
+          ds_dbw_msgs::msg::WheelSpeeds out;
+          out.header.stamp = msg_can->header.stamp;
+          out.front_left_m_s  = msg.frontLeftKph()  / 3.6f; // kph to m/s
+          out.front_right_m_s = msg.frontRightKph() / 3.6f; // kph to m/s
+          out.rear_left_m_s   = msg.rearLeftKph()   / 3.6f; // kph to m/s
+          out.rear_right_m_s  = msg.rearRightKph()  / 3.6f; // kph to m/s
+          out.front_left_rad_s  = NAN;
+          out.front_right_rad_s = NAN;
+          out.rear_left_rad_s   = NAN;
+          out.rear_right_rad_s  = NAN;
           pub_wheel_speeds_->publish(out);
         } else {
           RCLCPP_WARN(get_logger(), "Ignoring wheel speed report with invalid size of %u", msg_can->dlc);
@@ -2030,6 +2237,8 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
               out.degraded_comms_dbw_brake = msg3.degraded_comms_dbw_brake;
               out.degraded_comms_dbw_thrtl = msg3.degraded_comms_dbw_thrtl;
               out.degraded_comms_dbw_gear = msg3.degraded_comms_dbw_gear;
+              out.degraded_actuator_lane_keep_deny = msg3.degraded_actuator_lane_keep_deny;
+              out.degraded_angle_sensor = msg3.degraded_angle_sensor;
               out.degraded_stall = msg3.degraded_stall;
               out.degraded_control_performance = msg3.degraded_control_performance;
               out.degraded_param_mismatch = msg3.degraded_param_mismatch;
@@ -2046,6 +2255,7 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
               out.fault_comms_vehicle = msg3.fault_comms_vehicle;
               out.fault_comms_actuator = msg3.fault_comms_actuator;
               out.fault_vehicle_speed = msg3.fault_vehicle_speed;
+              out.fault_actuator_lane_keep_deny = msg3.fault_actuator_lane_keep_deny;
               out.fault_angle_sensor = msg3.fault_angle_sensor;
               out.fault_torque_sensor_1 = msg3.fault_torque_sensor_1;
               out.fault_torque_sensor_2 = msg3.fault_torque_sensor_2;
@@ -2183,6 +2393,7 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
               out.fault_bped_sensor_mismatch = msg3.fault_bped_sensor_mismatch;
               out.fault_actuator_1 = msg3.fault_actuator_1;
               out.fault_actuator_2 = msg3.fault_actuator_2;
+              out.fault_actuator_config = msg3.fault_actuator_config;
               out.fault_actuator_hold_duration = msg3.fault_actuator_hold_duration;
               out.fault_actuator_hot = msg3.fault_actuator_hot;
               out.fault_control_performance = msg3.fault_control_performance;
@@ -2335,6 +2546,7 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
               out.fault_aped_sensor_2 = msg3.fault_aped_sensor_2;
               out.fault_aped_sensor_mismatch = msg3.fault_aped_sensor_mismatch;
               out.fault_actuator_pedal_sensor = msg3.fault_actuator_pedal_sensor;
+              out.fault_actuator_config = msg3.fault_actuator_config;
               out.fault_control_performance = msg3.fault_control_performance;
               out.fault_param_mismatch = msg3.fault_param_mismatch;
               out.fault_param_limits = msg3.fault_param_limits;
@@ -2522,6 +2734,12 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
             if (msg.degraded_comms_dbw_gear) {
               RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 10e3, "Steering degraded: Lost comms with other Drive-By-Wire gear module");
             }
+            if (msg.degraded_actuator_lane_keep_deny) {
+              RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 10e3, "Steering degraded: Lane keep deny from actuator");
+            }
+            if (msg.degraded_angle_sensor) {
+              RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 10e3, "Steering degraded: Angle sensor");
+            }
             if (msg.degraded_stall) {
               RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 10e3, "Steering degraded: Stall detected and limiting active");
             }
@@ -2569,6 +2787,9 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
             }
             if (msg.fault_vehicle_speed) {
               RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 10e3, "Steering fault: Vehicle speed");
+            }
+            if (msg.fault_actuator_lane_keep_deny) {
+              RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 10e3, "Steering fault: Lane keep deny from actuator");
             }
             if (msg.fault_angle_sensor) {
               RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 10e3, "Steering fault: Unknown steering wheel angle");
@@ -2758,6 +2979,10 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
             if (msg.fault_actuator_2) {
               RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 10e3, "Brake fault: Fault in actuator 2");
             }
+            if (msg.fault_actuator_config) {
+              RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 10e3, "Brake fault: Unsupported actuator configuration"
+                                   ", Contact support@dataspeedinc.com if not resolved in a few minutes");
+            }
             if (msg.fault_actuator_hold_duration) {
               RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 10e3, "Brake fault: Actuator brake hold duration exceeded");
             }
@@ -2851,6 +3076,10 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
             }
             if (msg.fault_actuator_pedal_sensor) {
               RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 10e3, "Throttle fault: Actuator accelerator pedal position quality");
+            }
+            if (msg.fault_actuator_config) {
+              RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 10e3, "Throttle fault: Unsupported actuator configuration"
+                                   ", Contact support@dataspeedinc.com if not resolved in a few minutes");
             }
             if (msg.fault_control_performance) {
               RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 10e3, "Throttle fault: Insufficient control performance");
@@ -3230,14 +3459,18 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
                 if (latest.valid()) {
                   RCLCPP_INFO(get_logger(), "Detected %s %s firmware version %u.%u.%u", str_p, str_m,
                               msg.version.major, msg.version.minor, msg.version.build);
+                  if (version < latest) {
+                    RCLCPP_WARN(get_logger(), "Firmware %s %s has old  version %u.%u.%u, updating to %u.%u.%u is suggested.", str_p, str_m,
+                                version.v.major(), version.v.minor(), version.v.build(),
+                                latest.major(), latest.minor(), latest.build());
+                  } else if (version.v.major() > latest.major()) {
+                    RCLCPP_WARN(get_logger(), "Firmware %s %s version %u.%u.%u, has major version newer than the latest %u.%u.%u, and maybe be unsupported.", str_p, str_m,
+                                version.v.major(), version.v.minor(), version.v.build(),
+                                latest.major(), latest.minor(), latest.build());
+                  }
                 } else {
                   RCLCPP_WARN(get_logger(), "Detected %s %s firmware version %u.%u.%u, which is unsupported. Platform: 0x%02X, Module: %03X",
                               str_p, str_m, msg.version.major, msg.version.minor, msg.version.build, msg.version.platform, (uint16_t)module);
-                }
-                if (version < latest) {
-                  RCLCPP_WARN(get_logger(), "Firmware %s %s has old  version %u.%u.%u, updating to %u.%u.%u is suggested.", str_p, str_m,
-                              version.v.major(), version.v.minor(), version.v.build(),
-                              latest.major(), latest.minor(), latest.build());
                 }
               }
               break; }
@@ -3263,6 +3496,10 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
               ecu_info.config_count_configured = msg.cfg.count_configured;
               ecu_info.config_nvm_blank = msg.cfg.nvm_blank;
               ecu_info.config_nvm_write_pending = msg.cfg.nvm_write_pending;
+              break;
+            case Mux::MonCheck:
+              ecu_info.match_monitor_fw = (uint8_t)msg.monchk.match_fw;
+              ecu_info.match_monitor_cfg = (uint8_t)msg.monchk.match_cfg;
               break;
             case Mux::MacAddr: {
               ecu_info.mac_addr = "XX:XX:XX:XX:XX:XX";
@@ -3461,6 +3698,9 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
               ecu_info.ecu_temp = msg.temperature.ecuTempDegC();
               ecu_info.board_temp = msg.temperature.boardTempDegC();
               break;
+            case Mux::Startup:
+              RCLCPP_INFO(get_logger(), "EcuInfo: %s startup", str_m);
+              break;
             default:
               RCLCPP_WARN_ONCE_ID(get_logger(), msg.mux, "EcuInfo: %s: Unknown mux: %02X", str_m, (uint8_t)msg.mux);
               break;
@@ -3468,10 +3708,19 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
         }
         break;
 
-      case msg_steer_cmd_.ID: RCLCPP_WARN_EXPRESSION(get_logger(), warn_cmds_, WARN_CMD_TXT, "Steer",    msg_steer_cmd_.ID); break;
-      case msg_brake_cmd_.ID: RCLCPP_WARN_EXPRESSION(get_logger(), warn_cmds_, WARN_CMD_TXT, "Brake",    msg_brake_cmd_.ID); break;
-      case msg_thrtl_cmd_.ID: RCLCPP_WARN_EXPRESSION(get_logger(), warn_cmds_, WARN_CMD_TXT, "Throttle", msg_thrtl_cmd_.ID); break;
-      case msg_gear_cmd_.ID:  RCLCPP_WARN_EXPRESSION(get_logger(), warn_cmds_, WARN_CMD_TXT, "Gear",     msg_gear_cmd_.ID);  break;
+      case msg_steer_cmd_.ID:        RCLCPP_WARN_EXPRESSION(get_logger(), warn_cmds_, WARN_CMD_TXT, "Steer",     msg_steer_cmd_.ID);        break;
+      case msg_brake_cmd_.ID:        RCLCPP_WARN_EXPRESSION(get_logger(), warn_cmds_, WARN_CMD_TXT, "Brake",     msg_brake_cmd_.ID);        break;
+      case msg_thrtl_cmd_.ID:        RCLCPP_WARN_EXPRESSION(get_logger(), warn_cmds_, WARN_CMD_TXT, "Throttle",  msg_thrtl_cmd_.ID);        break;
+      case msg_gear_cmd_.ID:         RCLCPP_WARN_EXPRESSION(get_logger(), warn_cmds_, WARN_CMD_TXT, "Gear",      msg_gear_cmd_.ID);         break;
+      case msg_system_cmd_.ID:       RCLCPP_WARN_EXPRESSION(get_logger(), warn_cmds_, WARN_CMD_TXT, "System",    msg_system_cmd_.ID);       break;
+      case msg_ulc_cmd_.ID:          RCLCPP_WARN_EXPRESSION(get_logger(), warn_cmds_, WARN_CMD_TXT, "ULC",       msg_ulc_cmd_.ID);          break;
+      case msg_ulc_cfg_.ID:          RCLCPP_WARN_EXPRESSION(get_logger(), warn_cmds_, WARN_CMD_TXT, "ULC",       msg_ulc_cfg_.ID);          break;
+      case msg_misc_cmd_.ID:         RCLCPP_WARN_EXPRESSION(get_logger(), warn_cmds_, WARN_CMD_TXT, "Misc",      msg_misc_cmd_.ID);         break;
+      case msg_turn_signal_cmd_.ID:  RCLCPP_WARN_EXPRESSION(get_logger(), warn_cmds_, WARN_CMD_TXT, "TurnSig",   msg_turn_signal_cmd_.ID);  break;
+      case msg_drive_mode_cmd_.ID:   RCLCPP_WARN_EXPRESSION(get_logger(), warn_cmds_, WARN_CMD_TXT, "DriveMode", msg_drive_mode_cmd_.ID);   break;
+      case msg_gpio_gateway_cmd_.ID: RCLCPP_WARN_EXPRESSION(get_logger(), warn_cmds_, WARN_CMD_TXT, "GPIO",      msg_gpio_gateway_cmd_.ID); break;
+      case msg_gpio_shift_cmd_.ID:   RCLCPP_WARN_EXPRESSION(get_logger(), warn_cmds_, WARN_CMD_TXT, "GPIO",      msg_gpio_shift_cmd_.ID);   break;
+      case msg_gpio_misc_cmd_.ID:    RCLCPP_WARN_EXPRESSION(get_logger(), warn_cmds_, WARN_CMD_TXT, "GPIO",      msg_gpio_misc_cmd_.ID);    break;
 
       case MsgSteerCmdRmt::ID:
       case MsgBrakeCmdRmt::ID:
@@ -3482,6 +3731,48 @@ void DbwNode::recvCAN(const can_msgs::msg::Frame::ConstSharedPtr msg_can) {
       case MsgBrakeCmdUlc::ID:
       case MsgThrtlCmdUlc::ID:
       case MsgGearCmdUlc::ID:
+        break;
+
+      case MsgEcuDiagReqGateway::ID:
+      case MsgEcuDiagRspGateway::ID:
+      case MsgEcuDiagReqSteer::ID:
+      case MsgEcuDiagRspSteer::ID:
+      case MsgEcuDiagReqBrake::ID:
+      case MsgEcuDiagRspBrake::ID:
+      case MsgEcuDiagReqThrottle::ID:
+      case MsgEcuDiagRspThrottle::ID:
+      case MsgEcuDiagReqShift::ID:
+      case MsgEcuDiagRspShift::ID:
+      case MsgEcuDiagReqBOO::ID:
+      case MsgEcuDiagRspBOO::ID:
+      case MsgEcuDiagReqMonitor::ID:
+      case MsgEcuDiagRspMonitor::ID:
+      case MsgEcuDiagReqThrtlMon::ID:
+      case MsgEcuDiagRspThrtlMon::ID:
+      case MsgEcuDiagReqSteerMon::ID:
+      case MsgEcuDiagRspSteerMon::ID:
+      case MsgEcuDiagReqMisc::ID:
+      case MsgEcuDiagRspMisc::ID:
+      case MsgEcuBootReqGateway::ID:
+      case MsgEcuBootRspGateway::ID:
+      case MsgEcuBootReqSteer::ID:
+      case MsgEcuBootRspSteer::ID:
+      case MsgEcuBootReqBrake::ID:
+      case MsgEcuBootRspBrake::ID:
+      case MsgEcuBootReqThrottle::ID:
+      case MsgEcuBootRspThrottle::ID:
+      case MsgEcuBootReqShift::ID:
+      case MsgEcuBootRspShift::ID:
+      case MsgEcuBootReqBOO::ID:
+      case MsgEcuBootRspBOO::ID:
+      case MsgEcuBootReqMonitor::ID:
+      case MsgEcuBootRspMonitor::ID:
+      case MsgEcuBootReqThrtlMon::ID:
+      case MsgEcuBootRspThrtlMon::ID:
+      case MsgEcuBootReqSteerMon::ID:
+      case MsgEcuBootRspSteerMon::ID:
+      case MsgEcuBootReqMisc::ID:
+      case MsgEcuBootRspMisc::ID:
         break;
 
       case MsgReserved1::ID:
@@ -3667,6 +3958,9 @@ void DbwNode::recvSteeringCmd(const ds_dbw_msgs::msg::SteeringCmd::ConstSharedPt
   static_assert(ds_dbw_msgs::msg::SteeringCmd::CMD_PERCENT    == (uint8_t)MsgSteerCmd::CmdType::Percent);
   static_assert(ds_dbw_msgs::msg::SteeringCmd::CMD_SET_OFFSET == (uint8_t)MsgSteerCmd::CmdType::SetOffset);
   static_assert(ds_dbw_msgs::msg::SteeringCmd::CMD_CALIBRATE  == (uint8_t)MsgSteerCmd::CmdType::Calibrate);
+  static_assert(ds_dbw_msgs::msg::SteeringCmd::CONTROL_UNSPECIFIED == (uint8_t)MsgSteerCmd::Control::Unspecified);
+  static_assert(ds_dbw_msgs::msg::SteeringCmd::CONTROL_PARK_ASSIST == (uint8_t)MsgSteerCmd::Control::ParkAssist);
+  static_assert(ds_dbw_msgs::msg::SteeringCmd::CONTROL_LANE_KEEP   == (uint8_t)MsgSteerCmd::Control::LaneKeep);
   auto stamp = ros_clock_.now();
   if (std::isnan(msg->cmd) && msg->cmd_type != ds_dbw_msgs::msg::SteeringCmd::CMD_NONE) {
     RCLCPP_WARN(get_logger(), "NaN steering command");
@@ -3708,6 +4002,20 @@ void DbwNode::recvSteeringCmd(const ds_dbw_msgs::msg::SteeringCmd::ConstSharedPt
       msg_steer_cmd_.setCmdAngleDeg(msg->cmd);
       break;
   }
+  switch (msg->control_mode) {
+    default:
+      RCLCPP_WARN(get_logger(), "Unknown steer control mode: %u", msg->control_mode);
+      [[fallthrough]];
+    case ds_dbw_msgs::msg::SteeringCmd::CONTROL_UNSPECIFIED:
+      msg_steer_cmd_.control_mode = MsgSteerCmd::Control::Unspecified;
+      break;
+    case ds_dbw_msgs::msg::SteeringCmd::CONTROL_PARK_ASSIST:
+      msg_steer_cmd_.control_mode = MsgSteerCmd::Control::ParkAssist;
+      break;
+    case ds_dbw_msgs::msg::SteeringCmd::CONTROL_LANE_KEEP:
+      msg_steer_cmd_.control_mode = MsgSteerCmd::Control::LaneKeep;
+      break;
+  }
   msg_steer_cmd_.setTorquePassthroughPc(msg->torque_passthrough);
   bool override_latched = msg_steer_rpt_1_.valid(stamp)
                        && msg_steer_rpt_1_.msg().override_latched;
@@ -3723,6 +4031,65 @@ void DbwNode::recvSteeringCmd(const ds_dbw_msgs::msg::SteeringCmd::ConstSharedPt
   msg_steer_cmd_.setCrc();
   msg_steer_cmd_clear_ = false;
   publishCAN(msg_steer_cmd_);
+}
+
+void DbwNode::recvSteerFordLmc2Cmd(const ds_dbw_msgs::msg::SteerFordLmc2::ConstSharedPtr msg) {
+  static_assert(ds_dbw_msgs::msg::SteerFordLmc2::RAMP_SLOW                    == (uint8_t)MsgSteerFordLmc2Cmd::Ramp::Slow);
+  static_assert(ds_dbw_msgs::msg::SteerFordLmc2::RAMP_MEDIUM                  == (uint8_t)MsgSteerFordLmc2Cmd::Ramp::Medium);
+  static_assert(ds_dbw_msgs::msg::SteerFordLmc2::RAMP_FAST                    == (uint8_t)MsgSteerFordLmc2Cmd::Ramp::Fast);
+  static_assert(ds_dbw_msgs::msg::SteerFordLmc2::RAMP_IMMEDIATE               == (uint8_t)MsgSteerFordLmc2Cmd::Ramp::Immediate);
+  static_assert(ds_dbw_msgs::msg::SteerFordLmc2::PRECISION_COMFORTABLE        == (uint8_t)MsgSteerFordLmc2Cmd::Precision::Comfortable);
+  static_assert(ds_dbw_msgs::msg::SteerFordLmc2::PRECISION_PRECISE            == (uint8_t)MsgSteerFordLmc2Cmd::Precision::Precise);
+  static_assert(ds_dbw_msgs::msg::SteerFordLmc2::CONTROL_NONE                 == (uint8_t)MsgSteerFordLmc2Cmd::Control::None);
+  static_assert(ds_dbw_msgs::msg::SteerFordLmc2::CONTROL_PATH_FOLLOW_LIMITED  == (uint8_t)MsgSteerFordLmc2Cmd::Control::PathFollowLimited);
+  static_assert(ds_dbw_msgs::msg::SteerFordLmc2::CONTROL_PATH_FOLLOW_EXTENDED == (uint8_t)MsgSteerFordLmc2Cmd::Control::PathFollowExtended);
+  static_assert(ds_dbw_msgs::msg::SteerFordLmc2::CONTROL_SAFE_RAMP_OUT        == (uint8_t)MsgSteerFordLmc2Cmd::Control::SafeRampOut);
+  auto stamp = ros_clock_.now();
+  if (!modeSyncNone(stamp) || enabled(stamp)) {
+    MsgSteerFordLmc2Cmd msg_steer_ford_lmc2_cmd = {};
+    msg_steer_ford_lmc2_cmd.ramp_request = (MsgSteerFordLmc2Cmd::Ramp)msg->ramp_request;
+    msg_steer_ford_lmc2_cmd.precision_request = (MsgSteerFordLmc2Cmd::Precision)msg->precision_request;
+    msg_steer_ford_lmc2_cmd.control_request = (MsgSteerFordLmc2Cmd::Control)msg->control_request;
+    msg_steer_ford_lmc2_cmd.setCurvature(msg->curvature);
+    msg_steer_ford_lmc2_cmd.setPathAngleRad(msg->path_angle);
+    msg_steer_ford_lmc2_cmd.setPathOffsetM(msg->path_offset);
+    msg_steer_ford_lmc2_cmd.setCurvatureRateM2(msg->curvature_rate);
+    publishCAN(msg_steer_ford_lmc2_cmd);
+  }
+}
+
+void DbwNode::recvSteerFordLad1Cmd(const ds_dbw_msgs::msg::SteerFordLad1::ConstSharedPtr msg) {
+  static_assert(ds_dbw_msgs::msg::SteerFordLad1::LDW_INTENSITY_NONE           == (uint8_t)MsgSteerFordLad1Cmd::LdwIntensity::None);
+  static_assert(ds_dbw_msgs::msg::SteerFordLad1::LDW_INTENSITY_LOW            == (uint8_t)MsgSteerFordLad1Cmd::LdwIntensity::Low);
+  static_assert(ds_dbw_msgs::msg::SteerFordLad1::LDW_INTENSITY_MEDIUM         == (uint8_t)MsgSteerFordLad1Cmd::LdwIntensity::Medium);
+  static_assert(ds_dbw_msgs::msg::SteerFordLad1::LDW_INTENSITY_HIGH           == (uint8_t)MsgSteerFordLad1Cmd::LdwIntensity::High);
+  static_assert(ds_dbw_msgs::msg::SteerFordLad1::LDW_STATUS_NONE              == (uint8_t)MsgSteerFordLad1Cmd::LdwStat::None);
+  static_assert(ds_dbw_msgs::msg::SteerFordLad1::LDW_STATUS_DEMO              == (uint8_t)MsgSteerFordLad1Cmd::LdwStat::Demo);
+  static_assert(ds_dbw_msgs::msg::SteerFordLad1::LDW_STATUS_WARN_LEFT         == (uint8_t)MsgSteerFordLad1Cmd::LdwStat::WarnLeft);
+  static_assert(ds_dbw_msgs::msg::SteerFordLad1::LDW_STATUS_SUPPRESS_LEFT     == (uint8_t)MsgSteerFordLad1Cmd::LdwStat::SuppressLeft);
+  static_assert(ds_dbw_msgs::msg::SteerFordLad1::LDW_STATUS_WARN_RIGHT        == (uint8_t)MsgSteerFordLad1Cmd::LdwStat::WarnRight);
+  static_assert(ds_dbw_msgs::msg::SteerFordLad1::LDW_STATUS_SUPPRESS_RIGHT    == (uint8_t)MsgSteerFordLad1Cmd::LdwStat::SuppressRight);
+  static_assert(ds_dbw_msgs::msg::SteerFordLad1::LDW_STATUS_SUPPRESS_BOTH     == (uint8_t)MsgSteerFordLad1Cmd::LdwStat::SuppressBoth);
+  static_assert(ds_dbw_msgs::msg::SteerFordLad1::LKA_STATUS_NONE              == (uint8_t)MsgSteerFordLad1Cmd::LkaStat::None);
+  static_assert(ds_dbw_msgs::msg::SteerFordLad1::LKA_STATUS_LEFT_INCREMENTAL  == (uint8_t)MsgSteerFordLad1Cmd::LkaStat::LeftIncremental);
+  static_assert(ds_dbw_msgs::msg::SteerFordLad1::LKA_STATUS_LEFT_STANDARD     == (uint8_t)MsgSteerFordLad1Cmd::LkaStat::LeftStandard);
+  static_assert(ds_dbw_msgs::msg::SteerFordLad1::LKA_STATUS_LEFT_SUPPRESS     == (uint8_t)MsgSteerFordLad1Cmd::LkaStat::LeftSuppress);
+  static_assert(ds_dbw_msgs::msg::SteerFordLad1::LKA_STATUS_RIGHT_STANDARD    == (uint8_t)MsgSteerFordLad1Cmd::LkaStat::RightStandard);
+  static_assert(ds_dbw_msgs::msg::SteerFordLad1::LKA_STATUS_RIGHT_SUPPRESS    == (uint8_t)MsgSteerFordLad1Cmd::LkaStat::RightSuppress);
+  static_assert(ds_dbw_msgs::msg::SteerFordLad1::LKA_STATUS_RIGHT_INCREMENTAL == (uint8_t)MsgSteerFordLad1Cmd::LkaStat::RightIncremental);
+  static_assert(ds_dbw_msgs::msg::SteerFordLad1::RAMP_SMOOTH                  == (uint8_t)MsgSteerFordLad1Cmd::Ramp::Smooth);
+  static_assert(ds_dbw_msgs::msg::SteerFordLad1::RAMP_QUICK                   == (uint8_t)MsgSteerFordLad1Cmd::Ramp::Quick);
+  auto stamp = ros_clock_.now();
+  if (!modeSyncNone(stamp) || enabled(stamp)) {
+    MsgSteerFordLad1Cmd msg_steer_ford_lad1_cmd = {};
+    msg_steer_ford_lad1_cmd.ldw_intensity = (MsgSteerFordLad1Cmd::LdwIntensity)msg->ldw_intensity;
+    msg_steer_ford_lad1_cmd.ldw_status = (MsgSteerFordLad1Cmd::LdwStat)msg->ldw_status;
+    msg_steer_ford_lad1_cmd.lka_status = (MsgSteerFordLad1Cmd::LkaStat)msg->lka_status;
+    msg_steer_ford_lad1_cmd.lka_ramp = (MsgSteerFordLad1Cmd::Ramp)msg->lka_ramp;
+    msg_steer_ford_lad1_cmd.setCurvature(msg->curvature);
+    msg_steer_ford_lad1_cmd.setRefAngleMRad(msg->reference_angle);
+    publishCAN(msg_steer_ford_lad1_cmd);
+  }
 }
 
 void DbwNode::recvBrakeCmd(const ds_dbw_msgs::msg::BrakeCmd::ConstSharedPtr msg) {
@@ -3812,6 +4179,7 @@ void DbwNode::recvThrottleCmd(const ds_dbw_msgs::msg::ThrottleCmd::ConstSharedPt
   static_assert(ds_dbw_msgs::msg::ThrottleCmd::CMD_NONE      == (uint8_t)MsgThrtlCmd::CmdType::None);
   static_assert(ds_dbw_msgs::msg::ThrottleCmd::CMD_PEDAL_RAW == (uint8_t)MsgThrtlCmd::CmdType::PedalRaw);
   static_assert(ds_dbw_msgs::msg::ThrottleCmd::CMD_PERCENT   == (uint8_t)MsgThrtlCmd::CmdType::Percent);
+  static_assert(ds_dbw_msgs::msg::ThrottleCmd::CMD_CALIBRATE == (uint8_t)MsgThrtlCmd::CmdType::Calibrate);
   auto stamp = ros_clock_.now();
   if (std::isnan(msg->cmd) && msg->cmd_type != ds_dbw_msgs::msg::ThrottleCmd::CMD_NONE) {
     RCLCPP_WARN(get_logger(), "NaN throttle command");
@@ -3831,6 +4199,9 @@ void DbwNode::recvThrottleCmd(const ds_dbw_msgs::msg::ThrottleCmd::ConstSharedPt
     case ds_dbw_msgs::msg::ThrottleCmd::CMD_PERCENT:
       msg_thrtl_cmd_.cmd_type = MsgThrtlCmd::CmdType::Percent;
       msg_thrtl_cmd_.setCmdPercent(msg->cmd, msg->rate_inc, msg->rate_dec);
+      break;
+    case ds_dbw_msgs::msg::ThrottleCmd::CMD_CALIBRATE:
+      msg_thrtl_cmd_.cmd_type = MsgThrtlCmd::CmdType::Calibrate;
       break;
   }
   bool override_latched = msg_thrtl_rpt_1_.valid(stamp)
@@ -4325,10 +4696,22 @@ void DbwNode::timerCallback() {
   }
 }
 
+void DbwNode::socketcanTimerCallback() {
+  // Periodically check internal socketcan device
+  if (socketcan_internal_) {
+    if (!can_socket_.connected()) {
+      can_socket_.stopReceiving();
+      if (can_socket_.init(socketcan_dev_, true)) {
+        can_socket_.startReceiving();
+      }
+    }
+  }
+}
+
 void DbwNode::enableSystem() {
   if (!enable_) {
     auto stamp = ros_clock_.now();
-    if (fault(stamp)) {
+    if (system_faults_ && fault(stamp)) {
       if (msg_steer_rpt_1_.valid(stamp) && msg_steer_rpt_1_.msg().fault) {
         RCLCPP_WARN(get_logger(), "DBW system not enabled. Steering fault.");
       }
@@ -4337,6 +4720,9 @@ void DbwNode::enableSystem() {
       }
       if (msg_thrtl_rpt_1_.valid(stamp) && msg_thrtl_rpt_1_.msg().fault) {
         RCLCPP_WARN(get_logger(), "DBW system not enabled. Throttle fault.");
+      }
+      if (msg_gear_rpt_1_.valid(stamp) && msg_gear_rpt_1_.msg().fault) {
+        RCLCPP_WARN(get_logger(), "DBW system not enabled. Gear fault.");
       }
     } else {
       enable_ = true;
